@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>FALLOUT FX2：荒廃の秋田 [v0.10.7] - SFC / SUPER FX 2</title>
+  <title>FALLOUT FX2：荒廃の秋田 [v0.10.8] - SFC / SUPER FX 2</title>
   <!-- SFCドットフォント (Mode 5 ハイレゾ文字レイヤー用) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -731,7 +731,7 @@
 // 共通データ（全ゾーン共通のバランス・所持品・音楽など）。
 // ゾーン固有のデータ（地形・建物・敵・配置）は zone_*.js の GAME_ZONES 側にある。
 const GAME_DATA = {
-  VERSION: 'v0.10.7',
+  VERSION: 'v0.10.8',
   DEFAULT_ZONE: 'ueno', // プロローグ：荒廃した上野駅前（家族と会話→こまち移動→Zone 1 秋田駅）
   WEAPONS: [
     { name: '十ミリ拳銃',   dmg: 18, magSize: 12, rate: 0.28, apCost: 18, range: 36, pellets: 1, spread: 0.025, laser: false, maxDur: 28 },
@@ -2220,7 +2220,7 @@ GAME_ZONES.tokyo = {
     { x: -28.2, z: -29.8, r: 2.2, toZone: 'akita_city', toX: -4.2, toZ: -19.2, toYaw: 1.35, label: '（試験ポータル）秋田駅・地下シェルターへ' }
   ],
   npcs: [
-    { id: 'kuni', name: 'シェルターの老人クニさん', x: -27.5, z: -23.5, sprite: 'npc', dialogue: 'kuni_shelter' }
+    { id: 'kuni', name: 'シェルターの老人クニさん', x: -27.5, z: -23.5, sprite: 'npc_kuni', dialogue: 'kuni_shelter' }
   ],
   world: { min: -44, max: 44 },
   roads: [
@@ -2414,8 +2414,8 @@ GAME_ZONES.ueno = {
     }
   ],
   npcs: [
-    { id: 'ueno_mom', name: '見送りの母 ユキ', x: -2.0, z: 1.0, face: 3.3, sprite: 'npc', dialogue: 'ueno_family' },
-    { id: 'ueno_sis', name: '見送りの妹 ハル', x: 0.4, z: 0.6, face: 3.1, sprite: 'npc', dialogue: 'ueno_sister' }
+    { id: 'ueno_mom', name: '見送りの母 ユキ', x: -2.0, z: 1.0, face: 3.3, sprite: 'npc_yuki', dialogue: 'ueno_family' },
+    { id: 'ueno_sis', name: '見送りの妹 ハル', x: 0.4, z: 0.6, face: 3.1, sprite: 'npc_haru', dialogue: 'ueno_sister' }
   ],
   roads: [
     { x0: -22, z0: -4, x1: 24, z1: -4, w: 5.5 },
@@ -2556,7 +2556,7 @@ GAME_ZONES.akita_city = {
       name: '駅地下管理人 サトウ',
       x: -14.6,
       z: -79.6,
-      sprite: 'npc',
+      sprite: 'npc_sato',
       dialogue: 'sato_shelter'
     },
     {
@@ -2564,7 +2564,7 @@ GAME_ZONES.akita_city = {
       name: '行商人 ミヨ',
       x: -48,
       z: -16,
-      sprite: 'npc',
+      sprite: 'npc_miyo',
       dialogue: 'miyo_merchant'
     },
     {
@@ -2572,7 +2572,7 @@ GAME_ZONES.akita_city = {
       name: '北街道の見張り タケ',
       x: -25.6,
       z: 154.4,
-      sprite: 'npc',
+      sprite: 'npc_take',
       dialogue: 'gate_north'
     }
   ],
@@ -5438,8 +5438,8 @@ GAME_ZONES.tsuchizaki = {
     { x: 0, z: 43, r: 2.0, toZone: 'north_road', toX: 0, toZ: -38, toYaw: 0, label: '北の街道（Zone 3）', gateFlag: 'tsuchizaki_north_pass', gateDialogue: 'gate_ban' }
   ],
   npcs: [
-    { id: 'gen', name: '元・港湾の親方 ゲン', x: 2.4, z: -31.5, sprite: 'npc', dialogue: 'gen_dockboss' },
-    { id: 'sabu', name: '魚屋だった サブ', x: -7.5, z: -21.5, sprite: 'npc', dialogue: 'sabu_fish' },
+    { id: 'gen', name: '元・港湾の親方 ゲン', x: 2.4, z: -31.5, sprite: 'npc_gen', dialogue: 'gen_dockboss' },
+    { id: 'sabu', name: '魚屋だった サブ', x: -7.5, z: -21.5, sprite: 'npc_sabu', dialogue: 'sabu_fish' },
     { id: 'udon_vending', name: '伝説のうどん・そば自販機', x: -18.5, z: 31.2, sprite: 'vending', w: 1.2, h: 1.9, dialogue: 'tsuchizaki_udon' },
     { id: 'bangate', name: '関所の番人 バン', x: 1.8, z: 40.2, sprite: 'raider_tsuchi', dialogue: 'gate_ban',
       hostileType: 'raider', hostileHp: 85, hostileDmg: 12, hostileRange: 24, hostileSprite: 'raider_tsuchi', deathFlag: 'tsuchizaki_north_pass' }
@@ -5999,8 +5999,8 @@ GAME_ZONES.katagami = {
     { x: -13, z: 43, r: 2.2, toZone: 'ogata_shore', toX: -13, toZ: -38, toYaw: 0, label: '大潟村方面（Zone 4）' }
   ],
   npcs: [
-    { id: 'jiro', name: '拠点長 ジロウ', x: -8.6, z: -6, sprite: 'npc', dialogue: 'michinoeki_leader' },
-    { id: 'baba', name: 'ババヘラの老婆', x: -5.4, z: 12.6, sprite: 'npc', dialogue: 'baba_hera' },
+    { id: 'jiro', name: '拠点長 ジロウ', x: -8.6, z: -6, sprite: 'npc_jiro', dialogue: 'michinoeki_leader' },
+    { id: 'baba', name: 'ババヘラの老婆', x: -5.4, z: 12.6, sprite: 'npc_baba', dialogue: 'baba_hera' },
     { id: 'hashi_guard', name: '橋の関所番', x: 10.5, z: 27.5, sprite: 'raider_tsuchi', dialogue: 'hachiro_gate', hostileType: 'raider', hostileHp: 90, hostileDmg: 12, hostileRange: 24, hostileSprite: 'raider_tsuchi', deathFlag: 'hachiro_pass' }
   ],
   world: { min: -44, max: 44 },
@@ -6441,8 +6441,8 @@ GAME_ZONES.ogata_shore = {
     { x: 0, z: 56.5, r: 2.4, toZone: 'country_elevator', toX: 0, toZ: -22, toYaw: 0, label: 'カントリーエレベーター内部（Zone 5）', gateFlag: 'ogata_elevator_open', gateDialogue: 'ogata_door_locked' }
   ],
   npcs: [
-    { id: 'tadashi', name: '干拓の老人 タダシ', x: 5.5, z: -29, face: -1.57, sprite: 'npc', dialogue: 'ogata_tadashi' },
-    { id: 'kiyo', name: '巡礼者 キヨ', x: 22.5, z: 15.5, face: -1.57, sprite: 'npc', dialogue: 'ogata_kiyo' },
+    { id: 'tadashi', name: '干拓の老人 タダシ', x: 5.5, z: -29, face: -1.57, sprite: 'npc_tadashi', dialogue: 'ogata_tadashi' },
+    { id: 'kiyo', name: '巡礼者 キヨ', x: 22.5, z: 15.5, face: -1.57, sprite: 'npc_kiyo', dialogue: 'ogata_kiyo' },
     { id: 'goro', name: 'エレベーター門番 ゴロウ', x: 0, z: 48.5, face: 3.14159, sprite: 'mutant_tsuchi', w: 1.5, h: 2.4, dialogue: 'ogata_gate_goro', hostileType: 'mutant', hostileHp: 240, hostileDmg: 18, hostileRange: 24, hostileSprite: 'mutant_tsuchi', deathFlag: 'ogata_elevator_open' }
   ],
   world: { min: -48, max: 72 },
@@ -9048,6 +9048,271 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       }
     });
 
+    // 16b. 友好NPC個別スプライト群（全12名に役割・性格ごとの固有シルエット＆衣装＆小物を付与）
+    const buildNpcVariant = (name, cfg) => {
+      buildDirectional(name, 28, 44, (set, rect, dir, leg, g) => {
+        const y0 = cfg.yShift || 0;
+        const wAdd = cfg.stocky ? 2 : (cfg.slim ? -1 : 0);
+        const skH = rgb555(244, 208, 172), sk = rgb555(224, 182, 142), skD = rgb555(176, 134, 98);
+        const cH = rgb555(...cfg.coatH), cM = rgb555(...cfg.coat), cD = rgb555(...cfg.coatD);
+        const acc = rgb555(...(cfg.accent || [200, 72, 60]));
+        const pH = rgb555(...(cfg.pantsH || [88, 78, 68])), pM = rgb555(...(cfg.pants || [60, 54, 48])), pD = rgb555(...(cfg.pantsD || [40, 36, 32]));
+        const boot = rgb555(...(cfg.boot || [38, 32, 28])), bootH = rgb555(...(cfg.bootH || [80, 68, 58]));
+        const hair = rgb555(...(cfg.hair || [46, 36, 30]));
+        const hatH = rgb555(...(cfg.hatH || [132, 102, 64])), hatM = rgb555(...(cfg.hat || [96, 72, 44])), hatD = rgb555(...(cfg.hatD || [64, 46, 28]));
+
+        const drawHeadFB = (back) => {
+          const hy = 8 + y0;
+          g.ell(14, hy, 4.1, 4.1, back ? (cfg.head === 'hood' ? cD : hair) : sk);
+          if (!back) {
+            g.ell(13, hy - 1, 2.4, 2.2, skH);
+            set(12, hy, COL_BLACK); set(16, hy, COL_BLACK);
+            if (cfg.glasses) { g.rect(11, hy - 1, 2, 2, rgb555(180, 224, 240)); g.rect(15, hy - 1, 2, 2, rgb555(180, 224, 240)); set(13, hy, COL_BLACK); set(14, hy, COL_BLACK); }
+            if (cfg.beard) { g.ell(14, hy + 2.6, 3.3, 1.8, hair); }
+            else if (cfg.mustache) { g.rect(12, hy + 2, 5, 1, hair); }
+            else { g.rect(13, hy + 2, 3, 1, rgb555(168, 112, 84)); }
+          }
+          // 髪型・帽子
+          if (cfg.head === 'bun') {
+            g.ell(14, hy - 3, 4.2, 1.8, hair);
+            if (back) g.ell(14, hy + 0.5, 3.0, 2.4, hair);
+            g.ell(14, hy - 5, 2.2, 1.6, hair);
+          } else if (cfg.head === 'bob') {
+            g.ell(14, hy - 2.6, 4.4, 2.2, hair);
+            g.rect(9, hy - 2, 2, 6, hair); g.rect(17, hy - 2, 2, 6, hair);
+            if (back) g.rect(10, hy - 2, 8, 6, hair);
+          } else if (cfg.head === 'station_cap') {
+            g.rect(9, hy - 4, 10, 2, hatD); g.ell(14, hy - 5, 5.2, 2.0, hatM);
+            g.rect(10, hy - 4, 8, 1, acc); // 金帯
+            if (!back) set(14, hy - 5, acc); // 駅長徽章
+          } else if (cfg.head === 'bandana') {
+            g.ell(14, hy - 2.6, 4.6, 2.2, acc);
+            if (back) { g.rect(10, hy - 2, 8, 4, acc); g.rect(15, hy + 1, 2, 3, acc); }
+            else { g.rect(10, hy - 3, 8, 1, hatH); }
+          } else if (cfg.head === 'helmet') {
+            g.ell(14, hy - 2.5, 5.4, 3.2, hatM); g.ell(13, hy - 3.4, 3.2, 1.6, hatH);
+            g.rect(9, hy - 2, 10, 1, hatD);
+          } else if (cfg.head === 'hachimaki') {
+            g.ell(14, hy - 2.5, 4.2, 2.2, hair);
+            g.rect(9, hy - 3, 10, 2, COL_WHITE);
+            if (back) { g.rect(16, hy - 2, 2, 4, COL_WHITE); }
+          } else if (cfg.head === 'cap') {
+            g.ell(14, hy - 3.2, 4.6, 2.2, hatM);
+            if (!back) g.rect(10, hy - 2, 8, 1, hatD);
+          } else if (cfg.head === 'beanie') {
+            g.ell(14, hy - 3.4, 4.6, 2.6, hatM);
+            g.rect(9, hy - 3, 10, 2, hatD);
+          } else if (cfg.head === 'babahera_hat') {
+            // ババヘラ象徴：広い麦わら帽＋ピンク＆黄リボン
+            g.ell(14, hy - 3.2, 9.2, 1.8, hatD); g.ell(14, hy - 3.6, 8.8, 1.5, hatH);
+            g.ell(14, hy - 5.2, 4.8, 2.0, hatM);
+            g.rect(10, hy - 4, 4, 1, rgb555(248, 112, 168)); // ピンク
+            g.rect(14, hy - 4, 4, 1, rgb555(250, 224, 80));  // 黄色
+          } else if (cfg.head === 'sugegasa') {
+            // 干拓老人の三角菅笠
+            g.poly([[4, hy - 2], [14, hy - 8], [24, hy - 2]], hatM);
+            g.poly([[6, hy - 2], [14, hy - 7], [15, hy - 2]], hatH);
+            g.rect(5, hy - 2, 18, 1, hatD);
+          } else if (cfg.head === 'hood') {
+            g.ell(14, hy - 1.5, 5.5, 5.2, back ? cD : cM);
+            if (!back) {
+              g.ell(14, hy + 0.2, 3.6, 3.6, sk);
+              set(12, hy, COL_BLACK); set(16, hy, COL_BLACK);
+            }
+            g.rect(10, hy - 5, 8, 1, acc);
+          } else {
+            g.ell(14, hy - 2.8, 4.4, 2.2, hair);
+          }
+        };
+
+        if (dir === 'f' || dir === 'b') {
+          const back = dir === 'b';
+          const legTop = 29 + y0, legH = 13 - y0;
+          legsFB(g, 14, legTop, Math.max(8, legH), 0, pH, pM, pD, boot, bootH, cfg.stocky ? 2.6 : 2.1);
+
+          // 背面リュック（ミヨ）やライフル（タケ）
+          if (back && cfg.backpack) {
+            g.rect(7, 13 + y0, 14, 14, hatM); g.rect(8, 14 + y0, 12, 4, hatH);
+            g.rect(8, 21 + y0, 12, 1, hatD); g.rect(11, 17 + y0, 6, 3, acc);
+          }
+          if (back && cfg.rifle) {
+            g.pill(8, 10 + y0, 21, 28 + y0, 1.3, rgb555(72, 54, 38));
+            g.pill(6, 7 + y0, 11, 14 + y0, 1.0, rgb555(112, 118, 126));
+          }
+
+          // 胴体（ロングローブ／コート／ジャケット）
+          const botY = cfg.robe ? 38 : (29 + y0);
+          g.poly([[6 - wAdd, 13 + y0], [22 + wAdd, 13 + y0], [23 + wAdd, botY], [5 - wAdd, botY]], cM);
+          g.ell(7 - wAdd, 15 + y0, 2.6, 2.2, cH); g.ell(21 + wAdd, 15 + y0, 2.6, 2.2, cD);
+          if (!back) {
+            if (cfg.apron) {
+              const apC = rgb555(...cfg.apron);
+              g.rect(9, 16 + y0, 10, 14, apC);
+              g.rect(10, 14 + y0, 1, 3, apC); g.rect(17, 14 + y0, 1, 3, apC);
+              if (cfg.apron2) g.rect(9, 23 + y0, 10, 4, rgb555(...cfg.apron2));
+            } else if (cfg.robe) {
+              g.rect(13, 14 + y0, 2, 23, acc);
+              g.rect(6, 36, 16, 2, acc);
+            } else if (cfg.jumpsuit) {
+              g.rect(13, 14 + y0, 2, 15, acc);
+              g.rect(8, 19 + y0, 12, 2, acc); // Vaultライン
+            } else {
+              g.rect(13, 14 + y0, 2, 15, cD);
+              set(13, 17 + y0, acc); set(13, 22 + y0, acc); set(13, 26 + y0, acc);
+            }
+          } else {
+            if (cfg.backpack) {
+              g.rect(7, 13 + y0, 14, 14, hatM); g.rect(8, 14 + y0, 12, 4, hatH); g.rect(10, 19 + y0, 8, 2, acc);
+            } else {
+              g.rect(8, 18 + y0, 12, 2, cH);
+            }
+          }
+
+          // 腕
+          g.pill(5 - wAdd, 15 + y0, 4 - wAdd, 24 + y0, 1.7, cH);
+          g.pill(23 + wAdd, 15 + y0, 24 + wAdd, 24 + y0, 1.7, cD);
+          g.ell(4 - wAdd, 26 + y0, 1.5, 1.5, sk); g.ell(24 + wAdd, 26 + y0, 1.5, 1.5, skD);
+
+          // 杖／錫杖（タダシ・キヨ）
+          if (cfg.cane) {
+            const stX = back ? 3 : 24;
+            g.rect(stX, cfg.staff ? (6 + y0) : (22 + y0), 2, cfg.staff ? (36 - y0) : (20 - y0), rgb555(128, 92, 54));
+            if (cfg.staff) g.ell(stX + 0.5, 5 + y0, 2.2, 2.2, acc);
+          }
+
+          // 首元（スカーフ／タオル／襟）
+          if (cfg.scarf) {
+            g.rect(10, 12 + y0, 8, 2, acc);
+            if (!back) g.rect(15, 14 + y0, 2, 5, acc);
+          } else if (cfg.towel) {
+            g.rect(10, 12 + y0, 8, 2, COL_WHITE);
+            if (!back) { g.rect(10, 14 + y0, 2, 5, COL_WHITE); g.rect(16, 14 + y0, 2, 5, COL_WHITE); }
+          }
+          drawHeadFB(back);
+        } else {
+          // 横向き（左向き：右向きは buildDirectional が自動反転）
+          const legTop = 29 + y0, legH = 13 - y0;
+          legsSideL(g, 14, legTop, Math.max(8, legH), 0, pH, pM, pD, boot, bootH, cfg.stocky ? 2.6 : 2.1);
+          if (cfg.backpack) { g.rect(17, 13 + y0, 6, 13, hatM); g.rect(18, 14 + y0, 4, 4, hatH); }
+          if (cfg.rifle) { g.pill(16, 10 + y0, 21, 26 + y0, 1.2, rgb555(84, 64, 44)); }
+          const botY = cfg.robe ? 38 : (29 + y0);
+          g.poly([[9 - wAdd, 13 + y0], [19 + wAdd, 14 + y0], [20 + wAdd, botY], [8 - wAdd, botY]], cM);
+          if (cfg.apron) g.rect(8, 16 + y0, 5, 14, rgb555(...cfg.apron));
+          if (cfg.robe) g.rect(8, 36, 12, 2, acc);
+          g.pill(14, 16 + y0, 11, 24 + y0, 1.7, cH); g.ell(10, 26 + y0, 1.5, 1.5, sk);
+          if (cfg.cane) {
+            g.rect(7, cfg.staff ? (6 + y0) : (22 + y0), 2, cfg.staff ? (36 - y0) : (20 - y0), rgb555(128, 92, 54));
+            if (cfg.staff) g.ell(7.5, 5 + y0, 2.2, 2.2, acc);
+          }
+          if (cfg.scarf) g.rect(10, 12 + y0, 7, 2, acc);
+          if (cfg.towel) g.rect(10, 12 + y0, 7, 2, COL_WHITE);
+          const hy = 8 + y0;
+          g.ell(13, hy, 4.1, 4.0, sk); set(10, hy, COL_BLACK);
+          if (cfg.beard) g.ell(11, hy + 2.5, 2.6, 1.6, hair);
+          if (cfg.head === 'babahera_hat') {
+            g.ell(13, hy - 3.2, 9.0, 1.8, hatD); g.ell(13, hy - 3.6, 8.6, 1.5, hatH); g.ell(13, hy - 5.0, 4.6, 2.0, hatM);
+            g.rect(9, hy - 4, 4, 1, rgb555(248, 112, 168)); g.rect(13, hy - 4, 4, 1, rgb555(250, 224, 80));
+          } else if (cfg.head === 'sugegasa') {
+            g.poly([[4, hy - 2], [13, hy - 8], [22, hy - 2]], hatM); g.rect(5, hy - 2, 16, 1, hatD);
+          } else if (cfg.head === 'station_cap') {
+            g.rect(7, hy - 3, 10, 2, hatD); g.ell(13, hy - 5, 5.0, 2.0, hatM); g.rect(9, hy - 4, 8, 1, acc);
+          } else if (cfg.head === 'helmet') {
+            g.ell(13, hy - 2.5, 5.2, 3.2, hatM); g.rect(8, hy - 2, 10, 1, hatD);
+          } else if (cfg.head === 'hood') {
+            g.ell(14, hy - 1.5, 5.2, 5.0, cM); g.ell(11, hy + 0.2, 2.6, 3.2, sk); set(10, hy, COL_BLACK);
+          } else if (cfg.head === 'hachimaki') {
+            g.ell(13, hy - 2.5, 4.2, 2.0, hair); g.rect(9, hy - 3, 9, 2, COL_WHITE);
+          } else if (cfg.head === 'bandana') {
+            g.ell(13, hy - 2.5, 4.5, 2.2, acc);
+          } else {
+            g.ell(14, hy - 2.5, 4.4, 2.4, hair);
+          }
+        }
+      });
+    };
+
+    // 上野：母ユキ（ワイン色カーディガン＋エプロン＋まとめ髪）
+    buildNpcVariant('npc_yuki', {
+      slim: true, head: 'bun', hair: [44, 34, 30],
+      coatH: [164, 72, 82], coat: [132, 52, 62], coatD: [88, 34, 42],
+      apron: [232, 224, 204], accent: [216, 164, 84],
+      pantsH: [72, 66, 78], pants: [52, 48, 58], pantsD: [34, 32, 40]
+    });
+    // 上野：妹ハル（小柄・からし色冬コート＋赤マフラー＋ボブ髪）
+    buildNpcVariant('npc_haru', {
+      yShift: 4, slim: true, head: 'bob', hair: [40, 32, 28], scarf: true,
+      coatH: [236, 196, 88], coat: [204, 162, 62], coatD: [148, 114, 40],
+      accent: [216, 56, 56], pantsH: [64, 68, 84], pants: [46, 50, 64], pantsD: [30, 34, 44]
+    });
+    // 秋田駅地下：管理人サトウ（紺の駅長制服＋金ボタン＋駅長帽＋眼鏡＆口髭）
+    buildNpcVariant('npc_sato', {
+      head: 'station_cap', glasses: true, mustache: true, hair: [120, 124, 132],
+      hatH: [56, 72, 108], hat: [38, 50, 82], hatD: [24, 32, 56],
+      coatH: [64, 82, 120], coat: [42, 56, 90], coatD: [26, 36, 62],
+      accent: [244, 208, 72], pantsH: [52, 62, 86], pants: [36, 44, 66], pantsD: [24, 30, 46]
+    });
+    // 秋田駅前：行商人ミヨ（緑ベスト＋赤バンダナ＋大きな行商リュック）
+    buildNpcVariant('npc_miyo', {
+      slim: true, head: 'bandana', backpack: true, hair: [52, 38, 30],
+      coatH: [82, 148, 92], coat: [56, 116, 66], coatD: [36, 78, 44],
+      hatH: [184, 144, 92], hat: [144, 108, 64], hatD: [96, 70, 40],
+      accent: [212, 68, 56], pantsH: [104, 88, 68], pants: [76, 64, 48], pantsD: [52, 44, 32]
+    });
+    // 秋田北口：見張りタケ（オリーブ防弾ベスト＋鉄帽＋背中にライフル）
+    buildNpcVariant('npc_take', {
+      head: 'helmet', rifle: true, hair: [44, 40, 34],
+      hatH: [108, 120, 82], hat: [78, 90, 58], hatD: [52, 62, 38],
+      coatH: [118, 128, 86], coat: [88, 98, 64], coatD: [58, 66, 42],
+      accent: [216, 184, 84], pantsH: [84, 86, 68], pants: [62, 64, 50], pantsD: [42, 44, 34]
+    });
+    // 土崎：元・港湾の親方ゲン（がっしり体型＋紺法被＋白鉢巻＋髭）
+    buildNpcVariant('npc_gen', {
+      stocky: true, head: 'hachimaki', beard: true, hair: [48, 44, 42],
+      coatH: [64, 92, 136], coat: [42, 64, 104], coatD: [26, 42, 72],
+      accent: [232, 232, 236], pantsH: [66, 68, 76], pants: [46, 48, 56], pantsD: [30, 32, 38]
+    });
+    // 土崎：魚屋だったサブ（水色シャツ＋白ゴム前掛け＋首タオル＋キャップ＋黒長靴）
+    buildNpcVariant('npc_sabu', {
+      head: 'cap', towel: true, hair: [48, 40, 34],
+      hatH: [72, 108, 152], hat: [48, 78, 118], hatD: [32, 52, 82],
+      coatH: [96, 156, 196], coat: [68, 124, 164], coatD: [46, 88, 122],
+      apron: [232, 238, 242], accent: [240, 240, 244],
+      boot: [26, 28, 34], bootH: [62, 68, 78]
+    });
+    // 潟上：拠点長ジロウ（橙茶パーカー＋ニット帽＋頼れる雰囲気）
+    buildNpcVariant('npc_jiro', {
+      head: 'beanie', mustache: true, hair: [58, 48, 40],
+      hatH: [164, 68, 52], hat: [128, 48, 36], hatD: [86, 32, 24],
+      coatH: [204, 136, 68], coat: [168, 104, 48], coatD: [116, 70, 30],
+      accent: [244, 212, 92], pantsH: [76, 84, 72], pants: [54, 62, 52], pantsD: [36, 42, 34]
+    });
+    // 潟上：ババヘラの老婆（小柄＋ピンク＆黄リボンの広い麦わら帽＋ババヘラ色エプロン）
+    buildNpcVariant('npc_baba', {
+      yShift: 2, slim: true, head: 'babahera_hat', hair: [180, 180, 184],
+      hatH: [236, 212, 140], hat: [204, 176, 104], hatD: [152, 126, 68],
+      coatH: [132, 104, 148], coat: [98, 74, 116], coatD: [68, 50, 82],
+      apron: [248, 136, 180], apron2: [248, 224, 96], accent: [248, 136, 180]
+    });
+    // 大潟村：干拓の老人タダシ（三角菅笠＋白髭＋藍色の農作業着＋木の杖）
+    buildNpcVariant('npc_tadashi', {
+      yShift: 2, head: 'sugegasa', beard: true, cane: true, hair: [208, 208, 212],
+      hatH: [212, 188, 124], hat: [176, 150, 92], hatD: [124, 102, 60],
+      coatH: [92, 112, 132], coat: [66, 84, 104], coatD: [44, 58, 74],
+      accent: [188, 164, 112]
+    });
+    // 大潟村：巡礼者キヨ（フード付き白青ローブ＋金縁＋長い錫杖）
+    buildNpcVariant('npc_kiyo', {
+      slim: true, head: 'hood', robe: true, cane: true, staff: true,
+      coatH: [220, 228, 232], coat: [184, 196, 204], coatD: [128, 142, 152],
+      accent: [236, 196, 72]
+    });
+    // 東京（旧）：シェルターの老人クニさん（青×黄ジャンプスーツ＋白髪＆白髭）
+    buildNpcVariant('npc_kuni', {
+      yShift: 1, head: 'white', beard: true, jumpsuit: true, hair: [216, 216, 220],
+      coatH: [72, 118, 188], coat: [48, 86, 152], coatD: [32, 58, 108],
+      accent: [244, 208, 64], pantsH: [58, 96, 162], pants: [42, 74, 132], pantsD: [28, 50, 92]
+    });
+
     // 23. 一人称武器ビューモデル（SFC DOOM風ドット絵：十ミリ拳銃・光線銃・散弾銃・鉄パイプ）
     const glvH = rgb555(116, 86, 62), glv = rgb555(84, 60, 42), glvD = rgb555(52, 36, 26);
     const mH = rgb555(168, 176, 186), mM = rgb555(96, 104, 114), mD = rgb555(44, 48, 56);
@@ -9783,6 +10048,7 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
   let toastTimer = 0;
   let hurtFlash = 0;
   let hurtDir = null;
+  const hitMarker = { t: 0, crit: false, kill: false };
   let muzzleFlash = 0;
   let recoilOffset = 0;
   let meleeSwingT = 0;
@@ -10091,6 +10357,7 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     gameTime += dt;
     if (toastTimer > 0) toastTimer = Math.max(0, toastTimer - dt);
     if (hurtFlash > 0) hurtFlash = Math.max(0, hurtFlash - dt * 2.5);
+    if (hitMarker.t > 0) hitMarker.t = Math.max(0, hitMarker.t - dt);
     if (muzzleFlash > 0) muzzleFlash = Math.max(0, muzzleFlash - dt * 10);
     if (recoilOffset > 0) recoilOffset = Math.max(0, recoilOffset - dt * 45);
     if (meleeSwingT > 0) meleeSwingT = Math.max(0, meleeSwingT - dt * 3.2);
@@ -10567,6 +10834,7 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       const wallT = raycastHitT(ox, oy, oz, ex, ey, ez);
       let bestT = wallT;
       let hitEnemy = null;
+      let hitHead = false;
 
       for (const e of enemies) {
         if (!e.alive) continue;
@@ -10578,6 +10846,7 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
         if (horiz < e.w * 0.55 && cy >= e.y && cy <= e.y + e.h) {
           bestT = proj / w.range;
           hitEnemy = e;
+          hitHead = (cy >= e.y + e.h * 0.72 && horiz < e.w * 0.48);
         }
       }
 
@@ -10591,7 +10860,10 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
         const col = w.plasma ? COL_PIP_BRIGHT : w.flame ? COL_AMBER : COL_RED;
         tracerLines.push({ a: [mx, my, mz], b: [endX, endY, endZ], col, ttl: w.flame ? 0.18 : 0.14 });
       }
-      if (hitEnemy) applyEnemyDamage(hitEnemy, w.dmg, false);
+      if (hitEnemy) {
+        const dmg = hitHead ? Math.round(w.dmg * 1.5) : w.dmg;
+        applyEnemyDamage(hitEnemy, dmg, hitHead);
+      }
     }
     consumeWeaponDurability(curWi, (curWi === 2 || curWi === 4) ? 1.2 : 1.0);
   }
@@ -10609,14 +10881,21 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     if (e.alive) e.alert = 14; // 撃たれたら気づく
     e.hp -= dmg;
     e.hitFlash = 1.0;
+    const killed = e.hp <= 0;
+    // CoD風ヒットマーカー（散弾等の複数ペレット同時命中でもヘッドショット／撃破色を維持）
+    const keepCrit = hitMarker.t > 0.14 && hitMarker.crit;
+    const keepKill = hitMarker.t > 0.14 && hitMarker.kill;
+    hitMarker.crit = !!crit || keepCrit;
+    hitMarker.kill = killed || keepKill;
+    hitMarker.t = (hitMarker.crit || hitMarker.kill) ? 0.26 : 0.18;
     audio.sfxHit(crit);
-    if (e.hp <= 0) {
+    if (killed) {
       e.hp = 0;
       e.alive = false;
       player.kills++;
       const drop = e.type === 'raider' ? 8 + (Math.random() * 11 | 0) : e.type === 'ghoul' ? (Math.random() * 7 | 0) : 5;
       if (drop > 0) player.caps += drop;
-      showToast(drop > 0 ? `${e.name} を撃破！（ほっぺ+${drop}）` : `${e.name} を撃破！`, 1.8);
+      showToast(drop > 0 ? `${e.name} を撃破！（ほっぺ+${drop} Pt.）` : `${e.name} を撃破！`, 1.8);
       if (e.deathFlag && !gameFlags[e.deathFlag]) { gameFlags[e.deathFlag] = true; showToast('道が開けた！', 2.4); }
       if (e.dropItem) {
         const dit = player.items.find(i => i.name === e.dropItem);
@@ -11861,6 +12140,41 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
         bg3Ctx.fillRect(cx + 3, cy, 3, 1);
         bg3Ctx.fillRect(cx, cy - 5, 1, 3);
         bg3Ctx.fillRect(cx, cy + 3, 1, 3);
+      }
+
+      // CoD風ヒットマーカー（通常＝白の斜め4本線、撃破＝朱色、ヘッドショット＝赤＋外側の二重線）
+      if (hitMarker.t > 0) {
+        const isHead = hitMarker.crit;
+        const col = isHead ? '#ff2828' : (hitMarker.kill ? '#ff6038' : '#ffffff');
+        const r0 = 4;
+        const r1 = isHead ? 9 : (hitMarker.kill ? 8 : 7);
+        const dirs4 = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+        // 黒縁取り
+        bg3Ctx.fillStyle = '#080808';
+        for (const [dx, dy] of dirs4) {
+          for (let d = r0; d <= r1; d++) {
+            bg3Ctx.fillRect(cx + dx * d - 1, cy + dy * d, 3, 1);
+            bg3Ctx.fillRect(cx + dx * d, cy + dy * d - 1, 1, 3);
+          }
+          if (isHead) {
+            for (let d = r1 + 2; d <= r1 + 3; d++) {
+              bg3Ctx.fillRect(cx + dx * d - 1, cy + dy * d, 3, 1);
+              bg3Ctx.fillRect(cx + dx * d, cy + dy * d - 1, 1, 3);
+            }
+          }
+        }
+        // 本体（白／赤）
+        bg3Ctx.fillStyle = col;
+        for (const [dx, dy] of dirs4) {
+          for (let d = r0; d <= r1; d++) {
+            bg3Ctx.fillRect(cx + dx * d, cy + dy * d, 1, 1);
+          }
+          if (isHead) {
+            for (let d = r1 + 2; d <= r1 + 3; d++) {
+              bg3Ctx.fillRect(cx + dx * d, cy + dy * d, 1, 1);
+            }
+          }
+        }
       }
 
       // インタラクト案内（NPC → 死体ルート/ステルススリ → 箱）
