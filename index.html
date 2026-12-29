@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>FALLOUT FX2：荒廃の秋田 [v0.10.8] - SFC / SUPER FX 2</title>
+  <title>FALLOUT FX2：荒廃の秋田 [v0.10.9] - SFC / SUPER FX 2</title>
   <!-- SFCドットフォント (Mode 5 ハイレゾ文字レイヤー用) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -731,7 +731,7 @@
 // 共通データ（全ゾーン共通のバランス・所持品・音楽など）。
 // ゾーン固有のデータ（地形・建物・敵・配置）は zone_*.js の GAME_ZONES 側にある。
 const GAME_DATA = {
-  VERSION: 'v0.10.8',
+  VERSION: 'v0.10.9',
   DEFAULT_ZONE: 'ueno', // プロローグ：荒廃した上野駅前（家族と会話→こまち移動→Zone 1 秋田駅）
   WEAPONS: [
     { name: '十ミリ拳銃',   dmg: 18, magSize: 12, rate: 0.28, apCost: 18, range: 36, pellets: 1, spread: 0.025, laser: false, maxDur: 28 },
@@ -3675,29 +3675,29 @@ GAME_ZONES.akita_city = {
         {
           op: 'prop',
           type: 'sign_red',
-          x: -102,
-          z: -2.8,
+          x: -84.6,
+          z: -10.6,
           w: 0.75,
-          h: 2.2,
-          yOff: 1.8
+          h: 2.0,
+          yOff: 1.1
         },
         {
           op: 'prop',
           type: 'sign_blue',
-          x: -70,
-          z: -2.8,
+          x: -52.6,
+          z: -10.6,
           w: 0.75,
-          h: 2.2,
-          yOff: 1.8
+          h: 2.0,
+          yOff: 1.1
         },
         {
           op: 'prop',
           type: 'sign_yellow',
-          x: -154,
-          z: -2.8,
+          x: -136.6,
+          z: -10.6,
           w: 0.75,
-          h: 2.2,
-          yOff: 1.8
+          h: 2.0,
+          yOff: 1.1
         },
         {
           op: 'car',
@@ -9313,152 +9313,36 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       accent: [244, 208, 64], pantsH: [58, 96, 162], pants: [42, 74, 132], pantsD: [28, 50, 92]
     });
 
-    // 23. 一人称武器ビューモデル（SFC DOOM風ドット絵：十ミリ拳銃・光線銃・散弾銃・鉄パイプ）
-    const glvH = rgb555(116, 86, 62), glv = rgb555(84, 60, 42), glvD = rgb555(52, 36, 26);
-    const mH = rgb555(168, 176, 186), mM = rgb555(96, 104, 114), mD = rgb555(44, 48, 56);
-    const wdH = rgb555(164, 108, 60), wd = rgb555(120, 76, 40), wdD = rgb555(76, 46, 24);
-
-    // 0: 十ミリ拳銃（Fallout風ゴツい10mmピストル＋グローブ）
-    SPRITES.wpn_0 = autoOutline(makeSprite(56, 46, (set, rect, _w, _h, g) => {
-      // バレル＆重厚スライド
-      g.poly([[8, 14], [38, 10], [42, 22], [10, 24]], mM);
-      g.poly([[9, 14], [37, 10], [38, 13], [10, 17]], mH); // スライド上面ハイライト
-      g.poly([[10, 21], [41, 19], [42, 22], [10, 24]], mD); // 下部シャドウ
-      rect(6, 15, 4, 6, mD); rect(6, 16, 3, 2, COL_BLACK); // 銃口
-      rect(11, 12, 3, 2, mH); rect(33, 9, 4, 2, mH); // 前後サイト
-      for (let x = 28; x <= 36; x += 2) rect(x, 14, 1, 5, mD); // セレーション
-      rect(16, 18, 10, 3, mD); // アンダーラグ
-      // トリガーガード＆木製グリップ＋グローブ
-      rect(22, 23, 8, 6, mD); rect(24, 24, 4, 4, 0);
-      g.poly([[29, 22], [41, 21], [47, 44], [33, 44]], wd);
-      g.poly([[30, 22], [35, 22], [39, 44], [34, 44]], wdH);
-      g.ell(35, 32, 7.5, 6.2, glv); g.ell(33, 30, 4.5, 3.6, glvH);
-      rect(29, 36, 12, 9, glvD); rect(31, 36, 5, 9, glv);
-    }));
-
-    // 1: 光線銃（FPS視点：手前右下から奥中央クロスヘア方向へ狙うパース付きレーザーピストル）
-    SPRITES.wpn_1 = autoOutline(makeSprite(56, 46, (set, rect, _w, _h, g) => {
-      const bH = rgb555(168, 180, 142), bM = rgb555(114, 126, 98), bD = rgb555(66, 74, 56);
-      const redD = rgb555(88, 22, 20);
-      // 奥（左上・中央寄り）へ向かって細くなるバレル＆本体（遠近パース）
-      g.poly([[12, 8], [23, 6], [42, 24], [25, 29]], bM);
-      g.poly([[13, 8], [23, 6], [39, 21], [29, 22]], bH); // 上面ハイライト
-      g.poly([[12, 11], [25, 29], [28, 34], [14, 16]], bD); // 左下影面
-      // 正面奥を向いた丸型エミッタ銃口（左上の奥端に赤く発光する砲口）
-      g.ell(15, 10, 4.2, 4.0, mD);
-      g.ell(15, 10, 2.5, 2.3, COL_RED);
-      set(14, 9, COL_AMBER); set(15, 9, COL_WHITE);
-      // 冷却フィン（奥に向かって間隔が詰まるパース表現）
-      g.pill(19, 10, 17, 15, 0.8, bD);
-      g.pill(23, 12, 20, 18, 0.9, bD);
-      g.pill(27, 15, 23, 22, 1.0, bD);
-      // 上面〜側面の発光エネルギーセル（奥に向かって斜め配置）
-      g.poly([[26, 14], [35, 20], [32, 24], [23, 18]], redD);
-      g.poly([[27, 15], [34, 20], [32, 23], [25, 18]], COL_RED);
-      g.pill(27, 16, 33, 20, 0.7, COL_AMBER);
-      // 後部照星＆黄色インジケータ（手前側）
-      rect(34, 21, 6, 4, mD);
-      rect(35, 22, 4, 2, COL_AMBER); set(36, 22, COL_WHITE);
-      // 手前右下のグリップ＆グローブ
-      g.poly([[30, 26], [43, 24], [50, 44], [35, 44]], mD);
-      g.ell(38, 33, 8.0, 6.5, glv); g.ell(36, 31, 4.8, 3.8, glvH);
-      rect(32, 37, 14, 8, glvD);
-    }));
-
-    // 2: 散弾銃（ポンプアクション・ショットガン：長銃身＆木製フォアエンド）
-    SPRITES.wpn_2 = autoOutline(makeSprite(56, 46, (set, rect, _w, _h, g) => {
-      // ダブル長銃身
-      g.poly([[2, 16], [46, 10], [48, 19], [3, 23]], mM);
-      g.poly([[3, 16], [45, 10], [46, 12], [4, 18]], mH);
-      g.poly([[3, 20], [47, 16], [48, 19], [3, 23]], mD);
-      rect(1, 17, 3, 5, COL_BLACK); // 銃口
-      // 木製ポンプ（フォアエンド）
-      g.poly([[11, 20], [27, 18], [28, 26], [12, 27]], wd);
-      g.poly([[12, 20], [26, 18], [26, 21], [12, 23]], wdH);
-      for (let x = 14; x <= 24; x += 3) rect(x, 21, 1, 5, wdD);
-      // 機関部＆木製ストック
-      g.poly([[32, 16], [52, 14], [55, 44], [38, 44]], wd);
-      g.poly([[33, 17], [46, 16], [50, 44], [40, 44]], wdH);
-      g.ell(35, 30, 7.5, 6.5, glv); g.ell(33, 28, 4.5, 3.6, glvH);
-    }));
-
-    // 3: 鉄パイプ（錆びた配管・ジョイント・グリップテープ＋グローブ）
-    SPRITES.wpn_3 = autoOutline(makeSprite(56, 46, (set, rect, _w, _h, g) => {
-      const rust = rgb555(136, 72, 42);
-      // 斜めに構えた太い鉄パイプ
-      g.pill(16, 4, 38, 42, 4.2, mM);
-      g.pill(15, 4, 36, 41, 1.8, mH); // 金属光沢
-      g.pill(18, 5, 40, 42, 1.6, mD);
-      // 先端の配管ジョイント（フランジ）
-      g.ell(16, 6, 6.2, 4.2, mM); g.ell(15, 5, 4.0, 2.2, mH);
-      g.ell(15, 5, 2.2, 1.4, COL_BLACK); // パイプの穴
-      // 錆びの斑点
-      set(22, 14, rust); set(23, 15, rust); set(27, 22, rust); set(28, 21, rust);
-      // グリップテープ＆握るグローブ
-      g.pill(28, 26, 36, 40, 4.6, rgb555(44, 42, 40));
-      for (let k = 0; k < 4; k++) g.pill(26 + k * 2, 27 + k * 3, 32 + k * 2, 24 + k * 3, 0.8, rgb555(92, 86, 76));
-      g.ell(34, 35, 7.5, 6.5, glv); g.ell(32, 33, 4.4, 3.6, glvH);
-    }));
-
-    // 4: マタギ猟銃（細長い銃身＆木製ストック＆照星）
-    SPRITES.wpn_4 = autoOutline(makeSprite(56, 46, (set, rect, _w, _h, g) => {
-      g.pill(10, 8, 36, 22, 2.2, mM); g.pill(10, 7, 35, 21, 1.0, mH);
-      g.ell(10, 8, 2.4, 2.2, COL_BLACK); // 銃口
-      rect(13, 6, 2, 3, mD); // フロントサイト
-      g.poly([[18, 12], [44, 24], [52, 44], [36, 44], [16, 16]], wd);
-      g.poly([[19, 12], [42, 23], [46, 36], [34, 32], [18, 14]], wdH);
-      g.ell(35, 32, 7.5, 6.2, glv); g.ell(33, 30, 4.5, 3.5, glvH);
-    }));
-
-    // 5: 短機関銃（SMG：コンパクト銃身＋縦マガジン）
-    SPRITES.wpn_5 = autoOutline(makeSprite(56, 46, (set, rect, _w, _h, g) => {
-      g.poly([[12, 10], [24, 9], [44, 22], [28, 28]], mD);
-      g.poly([[13, 10], [24, 9], [41, 20], [31, 22]], mM);
-      g.ell(14, 11, 3.0, 2.8, COL_BLACK);
-      g.poly([[20, 22], [27, 21], [24, 39], [18, 38]], mM); // 縦マガジン
-      g.poly([[30, 24], [44, 22], [50, 44], [35, 44]], mD);
-      g.ell(37, 33, 7.6, 6.2, glv); g.ell(35, 31, 4.4, 3.5, glvH);
-    }));
-
-    // 6: 釘バット（木製バットに錆びた釘を打ち込んだ近接武器）
-    SPRITES.wpn_6 = autoOutline(makeSprite(56, 46, (set, rect, _w, _h, g) => {
-      g.pill(14, 5, 38, 42, 5.2, wd);
-      g.pill(13, 5, 36, 41, 2.2, wdH);
-      g.pill(16, 6, 40, 42, 1.8, wdD);
-      // 飛び出した鉄釘
-      g.pill(7, 8, 22, 6, 1.0, mH); g.pill(10, 14, 26, 11, 1.0, mH); g.pill(13, 20, 29, 17, 1.0, mH);
-      g.ell(35, 35, 7.6, 6.4, glv); g.ell(33, 33, 4.5, 3.6, glvH);
-    }));
-
-    // 7: ナマハゲ包丁（幅広の出刃包丁＋木柄）
-    SPRITES.wpn_7 = autoOutline(makeSprite(56, 46, (set, rect, _w, _h, g) => {
-      g.poly([[10, 4], [24, 6], [34, 28], [18, 30]], mH); // 刃面
-      g.poly([[10, 4], [15, 5], [22, 29], [18, 30]], rgb555(232, 238, 244)); // 切っ先光沢
-      g.poly([[22, 6], [25, 6], [35, 28], [31, 28]], mD); // 峰
-      g.pill(28, 27, 42, 43, 4.2, wd);
-      g.ell(35, 35, 7.5, 6.4, glv); g.ell(33, 33, 4.4, 3.6, glvH);
-    }));
-
-    // 8: プラズマ銃（緑色に輝くプラズマコイル銃・前向きパース）
-    SPRITES.wpn_8 = autoOutline(makeSprite(56, 46, (set, rect, _w, _h, g) => {
-      const pG = rgb555(72, 248, 128), pD = rgb555(24, 112, 56);
-      g.poly([[11, 8], [24, 6], [43, 24], [25, 29]], mM);
-      g.poly([[12, 8], [24, 6], [40, 21], [29, 22]], mH);
-      g.ell(15, 10, 4.4, 4.2, pD); g.ell(15, 10, 2.6, 2.4, pG); set(14, 9, COL_WHITE);
-      g.poly([[23, 13], [35, 20], [32, 25], [20, 18]], pD);
-      g.pill(23, 15, 33, 21, 1.4, pG);
-      g.poly([[30, 26], [43, 24], [50, 44], [35, 44]], mD);
-      g.ell(38, 33, 8.0, 6.5, glv); g.ell(36, 31, 4.8, 3.8, glvH);
-    }));
-
-    // 9: 火炎放射器（オレンジ燃料タンク＋ノズル＋種火）
-    SPRITES.wpn_9 = autoOutline(makeSprite(56, 46, (set, rect, _w, _h, g) => {
-      const tank = rgb555(212, 92, 34), tankH = rgb555(240, 140, 56);
-      g.pill(10, 9, 36, 24, 3.2, mD); g.pill(10, 8, 35, 23, 1.4, mM);
-      g.ell(9, 9, 3.2, 3.0, COL_AMBER); set(8, 8, COL_WHITE); // 種火
-      g.ell(28, 28, 9.5, 6.5, tank); g.ell(26, 26, 5.5, 3.5, tankH); // 燃料タンク
-      g.ell(38, 35, 8.0, 6.5, glv); g.ell(36, 33, 4.8, 3.8, glvH);
-    }));
+    // 23. 一人称武器ビューモデル（SFC実機 4bpp RGB555 15色＋透過・64x52ドット全10種）
+    const SNES_4BPP_WEAPONS = {"0":{"w":64,"h":52,"pal":[[168,160,144],[112,112,112],[112,96,88],[80,88,96],[120,72,48],[112,72,40],[72,72,80],[64,72,72],[104,56,32],[72,56,56],[72,40,24],[64,24,32],[48,48,56],[40,40,40],[40,24,24]],"rle":"!0182!03d4d77!03b212787!039711122247!03742411122247!0357247411122247!0338244472111!2044!032d!40474!10428de!031ee724744212d248d!03044e!40628711124d!02e42482!40527721122447!02bd74dd!406227421122447!02addd7d424!20542111!20447!02ae2287!2054244211122244e8d!02782247e722!4048721114deedd!028d422474224447884111772477a!027ed4227d44437a8784!104dfe7!029d2243dd4278!7042114deede!029727227e74777874427d42422!02974742488847874428de4224!029ed87d22ddd7874427ed4ef!02a7df87ddd24ed42428d8ef8!02a7ef0d48ee42dde428edfd7!02a4de0fd4b5bd28dd28deeed!02a4dc9ee8b559e117dded4de!02a4d99ed89965b824778e4ea!02a4afbad796759fed4728ff73!02a4ef8d4b9959e77422174427!02a48e74b999bf44784142128!02b!704cc96bf88dd7ded227!02deec53555bfe!f04d8ef!02db556!50669b!f04bb!02cc556996!5079bcbb9c!02bcb999bb9666555659b99b!02b6b!f05cbb9!50465996bc!02a559b!f05b96555!60499b!02a95659fbbffbb9655666999c!029fb956f99bfcb6665!60599!029cbfbbf959feb9!604555699c!0289599bf999ffb9!60455669bbc!027c!504fb59eefb966555995699c!027fb96fb95bdfb9955959559bcb!0279cccfb959defb999b9656569b9c!025659fc9699adff!b056b53559b9b!024c9bfb955978effcbb9b!5056bff!026ff9a659a4dfffbbb959555b959!026ff9aa59a48fcbbfb96655c5111!026ddf9599a48fc9bcbb695b5!104!027adec99b48fc!b0599b5!105!029deefa77fbbfcbb99b3!105!02bdd7ee0!f04bcbb5!106!034cbcbc35!105"},"1":{"w":64,"h":52,"pal":[[176,152,120],[120,104,96],[128,80,56],[88,80,72],[112,64,40],[96,64,48],[72,64,64],[64,64,64],[88,40,32],[72,40,32],[56,48,48],[56,32,32],[40,40,40],[32,32,32],[32,16,16]],"rle":"!017424!03d722a!03b2b745a!0382112489b44!0358112212442224!0322442112111!2064!02e7147d72!106!2057!02d8364bbb4!105bdefedb!02cd672487b4211bded747bb!02c8b4244b4724e214b44477b!02ab7474247b44d4211478477bd47002!0248247744747d4742127be884212b424!0227244bf8427d7bbb42127274421d9d7!022b4748ded4be22a997441127742b9c8b!0227427a7bedb121355a72211274bb87424!020eb27fc4b8745111335b4321124!206b!020e!d046e4bb53!10434b84611448b8b78!01f77!d046b44d533!1057d462278724888!01f77227f66828a!305122d74227415ccb7!020e4224a3b47dd55574424b222821315a4b!01fe7b424636557da568bb2272182311597b!020abb42ba6ca33bbb88ed2b42484533978!020cbbb74ffede622ddefd4b422d4555648!021dbcb7fddfdd427cb774d4228d8777d4!023dd7fb7eecdd74b847e4224b!d04847!023e7ed4bb0eefb477e7441447!8047b!0247bd4dcacfdefeff74428bbdddbd!0284e95aeb7dbbbcb4bedeef!02b2ec9cba77bc74bf!e04ff!02b74ffcbc7a36acfeeedefcaa!02a73bdfc9!30459aacffccaac!02a72b9535553353336cca99c!02c9355696555!304569969c!02bc569aca666533!504696a!02a99fccfffca95553!507a!029939ccffeff996!50869!029a!5049ebbecaa5553!50569!029a6555eb7bfc9!50a6c!028cfa69fb77ef96!5086cc!028659acfb77bfa6!5076699aa!02693556ce777fc9!50666339aac!025ca655cf744dea9666969335!904a!025cfcafd642beea99aa9565335599a!023a56afe76427dffcaaa659!30459aac!023a55cd77727beffcaa9a55!304a9af!024acfd7772bcdf!a04c656533c3113!025ff!7044abdfa69aa96653c3!104!025bbb77b4abefc9acaa665a5!105!025d847ab7dbdfaaccac96a9!106!02774424b8efaacfcc96a3!106!02974ddd000fffccaa53!106!033faa9c33!106"},"2":{"w":64,"h":52,"pal":[[136,136,136],[120,104,88],[120,88,72],[120,72,40],[64,72,80],[104,56,32],[80,56,48],[48,64,72],[48,56,64],[88,40,24],[80,40,24],[64,40,40],[56,24,24],[40,32,48],[32,16,24]],"rle":"!0109!03d5e9!03ce119e!03be92128e!03aee51129!03aee95115e!039ffe95115e!037eeffe51128e!03495efdfe951159e!032855e66efe821159f!030ee534a4bee951115ee!02fec434666dfe951118ee9!02dda4336a6cfe9511215999!02caa633466afee9511128999!02adaa642346fffe925f825988!02adbaa422be5efe5f55f515999!029daba46fee59e5e211ee225889!029db6af55fe95e82115e115888e!028babfe11e859e8521211125599!028dbffe528955ee5255!10459ee!028dddfee889555e899921119e99!029d0ff5895855e98995115958e!02c859858558899e2115ee99!02be98858!906e91118ee8!02cfe95!9048889851128e99!02df959998899981146abd!02fe88898998893146aad!02fe98998999c62266ab!02fff98!905ba31466bd!02eeefe89e89aa62246bfdc!02d9ffe998caa64236adda6a!02b9f0df99baabb436bdfdb6a!02a9f7afffbbb64ab7aa6bd74c!0299f4beefdf4344!30546baad!0288ebceeefb!40733444667c!0289fffefb66a64664433!4046ac!0288eee7466cbaabaa!4076a!0295ed46abdfdddb746!4056a!02adcdbbd!f05dca6!4056a!02aa4bddffdddfdca6!4056a!02a734666dfaadfca666444aa!02ad!6044cfa66ddbba666ab6!02bfdb77dfa64bfdcbaa6ab4!02bbcdddfda646fdddccaa66!02ba!404ada644bffd!b0466!02bd4!604dd643adffddcc6a!02cdbb6bfd6634bdfdbdabb!02cbcddffb66346bddcdbba!02ca466ffb66346af!d05b!02cdaaafda66336afddfddd!02edffb6a6436affdfddd!02fdca666436adf!d04c"},"3":{"w":64,"h":52,"pal":[[176,160,144],[144,136,128],[144,112,96],[112,104,104],[128,80,48],[104,80,72],[88,80,80],[80,72,72],[96,56,40],[80,48,40],[64,56,56],[56,48,48],[64,32,32],[56,16,24],[40,24,24]],"rle":"!01f78!03dc8214!039b86b612!03886212a427!0368411227827!035b6312477c8a!0358931478cc8a!034b851148cbc8c!034c853127cff!036cba42448c!0388d8421168!037bb8321287b!037b734bfdfc!037b8bfa436f!0377bfd64138!0378cfd841368!037cdca42137!039cb841128!038c8a72124b!038bb841168!0398c8442247!037cbd8211248!037cb5227ccb!037c764cfaad!037b8bfb4248!037c8fc74114b!037ccbb42127c!037c8b842168!0398d741268!038baa42147!039ba42214b!038c8844116c!038bb742128!0397b64114ca!5049!032b8a42127d999559!0328a82248fffda959!031fba79!5079959!02fdfcbd53!50bd!02d95df95!905!50699d!02ca5d959ada999!50699d!02cdd99d!f04dd9!5069a9a!02bdfeeefccfa9!504995959aa!029da995d848fa!904a59!504a!029e!904e822bfda9a955535a9!02aeedd9d812cffeda9955a51!02aea5559d413bfeda9959911!02bd99dff7216cfdaa99a111!02cefd9e84237cfddaa5311!02cea99fc72148ffddd3311!02dedfcca4226bfdda3311!0318a64127cfda3331!031b88442470dd5333"},"4":{"w":64,"h":52,"pal":[[168,104,64],[112,104,96],[128,80,48],[128,72,32],[88,72,56],[128,56,32],[112,56,24],[96,56,40],[56,56,64],[96,40,24],[72,40,32],[72,24,24],[48,40,48],[32,32,40],[40,16,24]],"rle":"!00d9!03ef9!03d59e!03dd999!03dfd229!03de9229!03cfe229!03de9229!03cee5257a!03aa99413999!0377dba48!904d9!034cd838f99edde!035db637dddeeef!034ec7a73bd9!2049d!031dfa7ca13d9922259d!031ca47c41be922eee!032c744ca3bfdde229!032ca44ca14fe!205d!031ca744643fd!2059992!02ecc746613fe959!204ee9!02dca68b631bfd599222e99!02dcaab66413fe29d522f9e2!02cca7776413d925d9e22e99!02cca7!60447ee99fe2229ed!02cca7667667fedee922d9d5!02cca76676768effe9eddfd9922!029dca67667437feeded00f929d!029fca76667414fefefc00deed!02afca!6047413bdfebc009d!02cdca766773138995a!031fca766641113587fc!030fcaa6764!10467cc888a!02cffcaa77441147acffcb38!02beffcaaa64a33!804338b8b!02adebccba7a81!305113388a!0299d4becbcb33887733137377b!0289d7beff8377b8388733373348c!0279fdef83878bbbcbba!30678!0289e0d8388b!f05bb8!304788!028999efcfffcaacffb8!3058b!02bb8bbbfb746cfcb877338c!02b8!3048c6416ffbb!804a8!02bc78835f7411afffc!b048!02cc!b04f74414aaacfcccb!02cfcba8bc74!1054affcc!02cb33438f7!405114affc!02cc8788bfa6!4051147cf!02dfccffc776!4051146a!02dfbb8bca776!4051146!02dca88cfa776!406114!02eccffcaa77664464411!031cccaaa664446411"},"5":{"w":64,"h":52,"pal":[[160,120,96],[112,88,72],[96,80,64],[88,72,56],[72,64,56],[56,64,56],[80,48,40],[56,48,56],[40,48,48],[64,32,32],[40,32,40],[32,32,32],[40,16,32],[16,24,24],[16,8,16]],"rle":"!01a8!03c23098!03b6b0c9!03bbcfcd!03a55bfe!03b8256!9043d8!0314800b894226c8be!030b426899c96525beeb8!02fdc65458bce964456688!02edc624459ec98522466898!0044590b8!022d8544565cb98664246668808456eec8!022c996438526bb88853346888665effb!022ecc963b42226cc986522486bc6cbbb!022dcccb8c6552226bb866525ccb8cbbc!023deeebe96bf92225bc98864699feeed!024debecb66bc82226bc966523366555b!024ccfcc846ce922259c9b852149bccd!024dfb9ee856ce82224bb9996cfeeeb!026b69bec646be822128998c596895!02586969ccc646ce5211266e589be8!025!804bb69ec648865212bf8cfff9!0256888be986bec9966646cb8ceee9!02486898ce99888cec98659cc6ccce9!02454968c98989888cec98bbc6bcceb!0258588c9998889849eebbef8ccceb!025d859fe988786b7889ecef9eccec!0258e65ceec98b8e9!804cccbecee!0268bbcebcfbc69c898999cbcecee!026996cfbca7eceb888bcccbceecd!02589969fcb37becbb99effeeedd!0278985bfccaa9ebb7ad!f04e!a04!0266966eeebccbda21227a7adf!a04!0258855eed08bd732322322237a777!02488856ecd00a32377!30422333777a!02389858ec000a3777a777322!304777a!0228966bec000!a05eeaa7332!304477!0228866eee00043aadeeed777!30647a!02088666ecd00072334db9ea77!30777a!01f89658ec!004a4332ae8cf77!3077aa!01e99965bcd!005aa77de89fa7!306!705a!01c59866ecd!0047347ade86ed74!3047723aaa!01d5869ecd!00543337e85cea!706!304777a!01c86bce!006da737d94beea!704373222477a!01b86ecd!006!a04dc85beffaaa777332237ad!01cbdd!007a237e9858eed!a04733222a313!02774ae9868eee77aa77332a2111!029fe9966ccf77aa773372!104!029c8666beeea7aaa!704!105!029dbbeefdd!a077a2!105!032aad!a047!106!035daaa2!106!036a7a2!106"},"6":{"w":64,"h":52,"pal":[[208,160,104],[192,136,88],[176,120,72],[160,104,56],[144,96,64],[136,80,48],[128,72,48],[112,72,48],[112,56,40],[112,56,32],[96,56,32],[96,40,40],[80,48,32],[72,40,24],[64,24,24]],"rle":"!01d5!03a97900cc!03852237cc!037c5212448!03894331248c0005!0337655214e5000c8!032775b32264909!0347768d42246c!035c975e4213d9!03389ebb963431647ff!030!c04ee64552144c0058!031ca745e5134885!0349b947e125d9!03458dd76a21344c05!02fc800ea956422247088!033ba66422236be!034ca98d4212bb!034c0cabd6312d49!032c0009a74331345ecc!034bb44221369!036fd74532244c!034cf9978b32669!033cc009a9b423a4c!0379a7532447!037ca9432264c!035d0c99442349!0389a764344c!0389a953349!0399a74344!03a9a63349!039c795336f!039c995458!03aca9212d!03ac83315f98866c!03488112dfeed759!033f8558dffeddb69!032fbb856554469979e!02fcbff7577764479879c!02eb7fb9bb98968767799d!02deeb79dfeedbb965788be!02dfdbeffdffd9!704978d9e!02cfffbde8fdb9899b8b89bcc!02ad9987f85fdbb9bb884589c!02afdddeed58fedddb77558b8!02bffdb7dd3bfffeb8969d11!02bfd799df53dfeebb97d311!02ceeefff528fedddbd8111!02dfeb8ed218fffeee4211!02eddef8!5049fffb2211!0328b4247dff73211!032f63aebeff83321!032f7bdbd00ff4332"},"7":{"w":64,"h":52,"pal":[[200,208,208],[168,160,160],[160,144,136],[120,128,136],[144,96,64],[112,112,120],[88,96,104],[120,72,48],[104,56,40],[72,72,80],[88,56,40],[80,40,24],[72,24,32],[56,32,24],[48,16,24]],"rle":"!01446!03e3247!03c32277!03b223aa7a!0392237aa67!0382237aaa46!0373124aaa736!0366122aaa7737!0361227aa7743!0361226a777624!0352123a7776417!03421227a764422!0351223a7643326!034212177663332a!0334121376633323!034!104664333427!033311136433!404!034!104632344626!0332111242444663a!033!104424446646!03331113344666747!033!104444666774!03331114646667a67!0331122!6057774!03331124666777a77!0331122666777aa4a!03241223!704!a046!03322326!704aaa7a!03241322777!a07!032213237efeaea26e!0321227f000fea62af!03121a!005ffaaa8becbb99!02c7!006eeeb555cc99858!033ec88859ffec988!032fc98b9bccb9b989d!030fecc!50789989d!02ec9eeb!8065!8059d!02db8ec8999899!80699d!02cdcc88beeccc99855889bd!02cfc9cefeefeb!8079c9c!02beeeccecceb9!80498898bcd!029c9988e95ce9b999b9958989!029ebbccec58eecbbb988558bd!02afecc8bc58efecc98985983!02adc8889e558cfcc99989b32!02bd9bcee8558!c0599b323!02cfec9ec5559eeeccc8322!02cfcb9eb8558cfeccc5532!02dddef98855beeceb5352!030dc959ccfece85533!031ebbecd00dc95553!032cdc!005df5553"},"8":{"w":64,"h":52,"pal":[[136,200,112],[112,144,104],[128,104,88],[88,96,96],[64,96,72],[112,64,40],[72,72,72],[56,64,64],[80,48,32],[56,48,48],[40,48,48],[40,40,40],[48,24,32],[32,24,32],[16,16,24]],"rle":"!01a87!03ec44!0394248e84!038842247b88a!0365572127877a!0355557!2044445!0348855821285558!033a558842b21115!033b555b882!106!032c855b75!108!031e855a552!1082!02fcb558755!10a!02f528b8855!1072578a!02cb55cc7855!10522!4047!02cbbbee7b4211121122488a!02cccb7c8c52215721cfbcbe!02cec77c8c5558848c8747a!02daa77e8c55884b82877827e77!028dac77e8887847e724ea47bba!028dccc7ac7888c44e72788b8bb!029feaa7ae88b5574bb227cbab8!029ecaaaec7851574a421!40424!029daaaccfa751274a821277887!029eadf8efc751587a827b4288!02adec24cec758b24a42851587!02ada424cfe88b72272852157!02b84724ceebb774a24a5155!02ca772cacb8a4ab44a525b7!02bcb88ca7c8abab728cba84!02b8e84cfc7cabe882244244!02b88c8ecfe8cb888447aaba!02b48bbfcefc8cc7a4aeecb8!02c7b7eceedecfb84aecbba!02c847ebe69ceaeec!e05d9!02c77eba99bbadd!f05d969!02fabfde93366999fd66d!02f7bf9!604!30499969!030a9!60733!6059!02ff9669d996663!605d!02e9dddeeed9666366699!02e96669fefd966636669d!02dd6669fccd9!607999!02d9dddfa8e9!605966699!02c6669ea7ce999696663669!02bd966dc7aff!904663369d!02bdd9dec7acffd99!604933!02b966dea77acd9969669311!02c99dea74ace!904696111!02dffaa74abf9d!9043111!02dbcaa77dcf9dd9d63311!02ddabc48fefdd99d33111!02fba4bee000d9933311"},"9":{"w":64,"h":52,"pal":[[200,168,120],[152,120,88],[136,96,56],[104,88,80],[136,72,48],[112,64,40],[88,64,56],[136,40,40],[96,48,32],[80,48,32],[80,32,32],[64,40,32],[48,40,40],[56,32,24],[48,16,24]],"rle":"!05c5!03f55!03d812!03d21!03e11!03d2111!03c!10408!03b11215a9!03a2521636!039b6a116a6!038ca3211236!035109a93213a99!0341006ec39639ab!03322009a6a237c!0349290069aa412d!034ae009aee7214c!033c4000baed741139!03244!006d712c7c!03172!00793d117!0328808558b99d2127!03288800b22ad74117!03733efd721447!0346fe59f77412477!031e73e95edd44122344278!02dc31e85ff76212624df88!02cb622b5bfd6331274d0088!02c961395cd6776126a3908!02cca3168597214611223bb!02dca32aba4124a216669b!02eaa33fc1127a336436b!02fc6ace113d9326426!030aaa74a27e6326!a04!02f6ccc47fec3522cea6!02e96cfd44de634313633!02e33c002d0dc67623667!02e53a004dedde63aeecfbb!02cb9c044c6cdea9e!f04a6!02c880004c6ed92!3046ea69!02b880004dffa53653336655b!02a88000470656aa665335669!02a88000470caeffea663236ac!02955000470ecaefee9663566ab!028550004d0c666eaea!605566b!02785b004d0fcacf9efa969953569!0275b04400b656e9afeaaa63236c!02788!006ba9e96efec9663662!02785!006caef96beea9966611!027b58!005b9af639ec9c96a211!02888!006ffe556eebebe6211!028b89!0067a66aeffece2111!02998b!0057444dd00ec92211"}};
+    const decodeSnes4bpp = (def) => {
+      const w = def.w, h = def.h;
+      const pixels = new Uint32Array(w * h);
+      const pal = [0];
+      for (let i = 0; i < def.pal.length; i++) {
+        const c = def.pal[i];
+        pal.push(rgb555(c[0], c[1], c[2]));
+      }
+      const s = def.rle;
+      let p = 0, i = 0;
+      while (i < s.length && p < pixels.length) {
+        if (s[i] === '!') {
+          const ci = parseInt(s[i + 1], 16);
+          const cnt = parseInt(s.slice(i + 2, i + 4), 16);
+          const col = pal[ci] || 0;
+          for (let k = 0; k < cnt && p < pixels.length; k++) pixels[p++] = col;
+          i += 4;
+        } else {
+          const ci = parseInt(s[i], 16);
+          pixels[p++] = pal[ci] || 0;
+          i++;
+        }
+      }
+      return { w, h, pixels };
+    };
+    for (let wi = 0; wi < 10; wi++) {
+      if (SNES_4BPP_WEAPONS[wi]) SPRITES['wpn_' + wi] = decodeSnes4bpp(SNES_4BPP_WEAPONS[wi]);
+    }
 
     // 24. 黄金の願望器（モノリス：Zone 5 最奥の謎の結晶柱）
     SPRITES.monolith = autoOutline(makeSprite(28, 56, (set, rect, _w, _h, g) => {
@@ -12079,19 +11963,19 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     const bobY = Math.round(Math.abs(Math.cos(stepDist * 2.8)) * 3) + Math.round(recoilOffset);
     const swX = isMelee ? Math.round(Math.sin(meleeSwingT * Math.PI) * -22) : 0;
     const swY = isMelee ? Math.round(Math.sin(meleeSwingT * Math.PI) * 6) : 0;
-    const bx = VP_X + VP_W - 64 + bobX + swX;
-    const by = VP_Y + VP_H - 44 + bobY + swY;
+    const spr = SPRITES[`wpn_${wi}`] || SPRITES.wpn_0;
+    if (!spr) return;
+    const bx = VP_X + VP_W - spr.w + 2 + bobX + swX;
+    const by = VP_Y + VP_H - spr.h + 2 + bobY + swY;
 
     if (muzzleFlash > 0 && !isMelee) {
-      const fx = bx + 4, fy = by + 16;
+      const fx = bx + 10, fy = by + 10;
       const fc = w.plasma ? COL_PIP_BRIGHT : w.laser ? COL_RED : COL_AMBER;
       fillRect(fx - 9, fy - 3, 18, 6, fc);
       fillRect(fx - 3, fy - 9, 6, 18, fc);
       fillRect(fx - 5, fy - 5, 10, 10, COL_WHITE);
     }
 
-    const spr = SPRITES[`wpn_${wi}`] || SPRITES.wpn_0;
-    if (!spr) return;
     const vatsOn = (gameMode === 'VATS');
     const minX = VP_X, maxX = VP_X + VP_W - 1;
     const minY = VP_Y, maxY = VP_Y + VP_H - 1;
@@ -12348,6 +12232,55 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     uiCtx.fillRect(compX + compW - 2, compY, 2, compH);
 
     const compCx = compX + (compW >> 1);
+    const toCompX = (wx, wz) => {
+      const ang = Math.atan2(wx - player.x, wz - player.z);
+      let rel = ang - player.yaw;
+      while (rel > Math.PI) rel -= Math.PI * 2;
+      while (rel < -Math.PI) rel += Math.PI * 2;
+      return { rel, sx: compCx + rel * 62 };
+    };
+    // 1. 近くのロケーション（未発見＝○白枠丸 / 発見済＝●白塗り丸）
+    for (const l of locations) {
+      const dist = Math.hypot(l.x - player.x, l.z - player.z);
+      if (dist > 115) continue;
+      const { rel, sx } = toCompX(l.x, l.z);
+      if (Math.abs(rel) >= 1.18) continue;
+      const ix = Math.round(sx), iy = compY + 7;
+      uiCtx.beginPath();
+      uiCtx.arc(ix, iy, 2.5, 0, Math.PI * 2);
+      if (l.discovered) {
+        uiCtx.fillStyle = '#ffffff';
+        uiCtx.fill();
+      } else {
+        uiCtx.strokeStyle = '#ffffff';
+        uiCtx.lineWidth = 1;
+        uiCtx.stroke();
+      }
+    }
+    // 2. 近くの味方NPC（緑の縦線）
+    for (const n of npcs) {
+      const dist = Math.hypot(n.x - player.x, n.z - player.z);
+      if (dist > 45) continue;
+      const { rel, sx } = toCompX(n.x, n.z);
+      if (Math.abs(rel) >= 1.18) continue;
+      uiCtx.fillStyle = '#48f878';
+      uiCtx.fillRect(Math.round(sx) - 1, compY + 3, 2, 8);
+    }
+    // 3. 近く・視認中・戦闘中の敵（赤の縦線：近いほど濃く明るく、遠いほど薄く暗く）
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      const dist = Math.hypot(e.x - player.x, e.z - player.z);
+      if (dist > 55 && !(e.alert > 0)) continue;
+      const { rel, sx } = toCompX(e.x, e.z);
+      if (Math.abs(rel) >= 1.18) continue;
+      const prox = Math.max(0, Math.min(1, 1 - (dist - 6) / 49)); // 6m以内=1.0, 55m=0.0
+      const rr = Math.round(104 + prox * 151);
+      const rg = Math.round(20 + prox * 36);
+      const rb = Math.round(20 + prox * 28);
+      uiCtx.fillStyle = `rgb(${rr},${rg},${rb})`;
+      uiCtx.fillRect(Math.round(sx) - 1, compY + 2, 2, 10);
+    }
+    // 4. 方位（北・東・南・西）
     const dirs = [
       { a: 0, lbl: '北' }, { a: Math.PI * 0.5, lbl: '東' },
       { a: Math.PI, lbl: '南' }, { a: -Math.PI * 0.5, lbl: '西' }
@@ -12700,8 +12633,19 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       }
       for (const e of enemies) {
         if (!e.alive) continue;
+        const edist = Math.hypot(e.x - player.x, e.z - player.z);
+        let showOnMap = (e.alert > 0) || (edist <= 28);
+        if (!showOnMap && edist <= 58) {
+          let erel = Math.atan2(e.x - player.x, e.z - player.z) - player.yaw;
+          while (erel > Math.PI) erel -= Math.PI * 2;
+          while (erel < -Math.PI) erel += Math.PI * 2;
+          if (Math.abs(erel) < 0.80 && hasLineOfSight(player.x, player.y + 1.5, player.z, e.x, e.y + e.h * 0.55, e.z)) {
+            showOnMap = true;
+          }
+        }
+        if (!showOnMap) continue;
         const [ex, ey] = toMap(e.x, e.z);
-        uiCtx.fillStyle = '#f84840';
+        uiCtx.fillStyle = (e.alert > 0) ? '#ff3830' : '#d84840';
         uiCtx.fillRect(ex - 2, ey - 2, 4, 3);
       }
       const [plx, ply] = toMap(player.x, player.z);
