@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>FALLOUT FX2：荒廃の秋田 [v0.10.6] - SFC / SUPER FX 2</title>
+  <title>FALLOUT FX2：荒廃の秋田 [v0.10.7] - SFC / SUPER FX 2</title>
   <!-- SFCドットフォント (Mode 5 ハイレゾ文字レイヤー用) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -731,7 +731,7 @@
 // 共通データ（全ゾーン共通のバランス・所持品・音楽など）。
 // ゾーン固有のデータ（地形・建物・敵・配置）は zone_*.js の GAME_ZONES 側にある。
 const GAME_DATA = {
-  VERSION: 'v0.10.6',
+  VERSION: 'v0.10.7',
   DEFAULT_ZONE: 'ueno', // プロローグ：荒廃した上野駅前（家族と会話→こまち移動→Zone 1 秋田駅）
   WEAPONS: [
     { name: '十ミリ拳銃',   dmg: 18, magSize: 12, rate: 0.28, apCost: 18, range: 36, pellets: 1, spread: 0.025, laser: false, maxDur: 28 },
@@ -2055,37 +2055,39 @@ const GAME_QUESTS = {
   ogata_truth: {
     title: '大潟村の真実', doneFlag: 'ending_reached',
     objectives: [
-      { flag: 'ogata_elevator_open', text: '水没農道を抜け、カントリーエレベーターの門を開けろ' },
-      { flag: 'elevator_boss_dead',  text: 'エレベーター最奥の守護者を倒せ' },
-      { flag: 'ending_reached',      text: '輝く田んぼと願望器の前で最後の選択を下せ' }
+      { flag: 'ogata_elevator_open', text: '水没農道を抜け、カントリーエレベーターの門を開けろ', target: { zone: 'ogata_shore', x: 0, z: 38, label: 'エレベーター門' } },
+      { flag: 'elevator_boss_dead',  text: 'エレベーター最奥の守護者を倒せ', target: { zone: 'country_elevator', x: 0, z: 22, label: '最奥の守護者' } },
+      { flag: 'ending_reached',      text: '輝く田んぼと願望器の前で最後の選択を下せ', target: { zone: 'country_elevator', x: 0, z: 32, label: '願望器' } }
     ]
   },
   tegata: {
     title: 'グリーンランドの手形', doneFlag: 'hachiro_pass',
     objectives: [
-      { flag: 'tegata_got',   text: '天王グリーンランドの塔の最上で、手形を手に入れろ' },
-      { flag: 'hachiro_pass', text: '八郎潟を越えろ（橋の関所／西の浅瀬）' }
+      { flag: 'tegata_got',   text: '天王グリーンランドの塔の最上で、手形を手に入れろ', target: { zone: 'sky_f3', x: 0, z: 4, label: 'スカイタワー最上階' } },
+      { flag: 'hachiro_pass', text: '八郎潟を越えろ（橋の関所／西の浅瀬）', target: { zone: 'katagami', x: 0, z: 40, label: '八郎潟の北出口' } }
     ]
   },
   north: {
     title: '北への旅立ち', doneFlag: 'reach_tsuchizaki',
     objectives: [
-      { flag: 'intro_done',       text: '駅地下で管理人サトウと話す' },
-      { flag: 'met_miyo',         text: '駅前広場で行商人ミヨと話す' },
-      { flag: 'reach_tsuchizaki', text: '北の街道を進み、土崎を目指す' }
+      { flag: 'intro_done',       text: '駅地下で管理人サトウと話す', target: { zone: 'akita_city', x: -14.6, z: -79.6, label: '管理人サトウ' } },
+      { flag: 'met_miyo',         text: '駅前広場で行商人ミヨと話す', target: { zone: 'akita_city', x: -48, z: -16, label: '行商人ミヨ' } },
+      { flag: 'reach_tsuchizaki', text: '北の街道（北口関所）から土崎を目指す', target: { zone: 'akita_city', x: -32, z: 164, label: '土崎への北口関所' } }
     ]
   },
   miyo_errand: {
     title: 'ミヨのおつかい', doneFlag: 'miyo_rewarded', reportText: 'ミヨに報告する（駅前広場）',
+    reportTarget: { zone: 'akita_city', x: -48, z: -16, label: '行商人ミヨ' },
     objectives: [
-      { flag: 'ghouls_cleared', text: '千秋公園のグールを倒す（2体）' }
+      { flag: 'ghouls_cleared', text: '千秋公園のグールを倒す（2体）', target: { zone: 'akita_city', x: -80, z: 50, label: '千秋公園のグール' } }
     ]
   },
   serion_clear: {
     title: 'セリオンのライトを止めろ', doneFlag: 'serion_rewarded', reportText: 'ゲンに報告する（土崎・南の小屋）',
+    reportTarget: { zone: 'tsuchizaki', x: -12, z: -20, label: 'ゲン（南の小屋）' },
     objectives: [
-      { flag: 'light_stopped', text: 'ポートタワー最上階のライトを止める' },
-      { flag: 'serion_rewarded', text: 'ゲンに報告する' }
+      { flag: 'light_stopped', text: 'ポートタワー最上階のライトを止める', target: { zone: 'serion_f4', x: 0, z: 6, label: 'セリオン最上階' } },
+      { flag: 'serion_rewarded', text: 'ゲンに報告する', target: { zone: 'tsuchizaki', x: -12, z: -20, label: 'ゲン（南の小屋）' } }
     ]
   }
 };
@@ -2537,7 +2539,7 @@ GAME_ZONES.akita_city = {
     {
       x: -32,
       z: 164,
-      r: 2.5,
+      r: 7.0,
       toZone: 'tsuchizaki',
       toX: 0,
       toZ: -37,
@@ -3235,7 +3237,7 @@ GAME_ZONES.akita_city = {
     {
       name: '千秋公園・久保田城跡',
       x: -104,
-      z: 78,
+      z: 79.2,
       r: 18,
       discovered: false
     },
@@ -3261,7 +3263,7 @@ GAME_ZONES.akita_city = {
       discovered: false
     },
     {
-      name: '北の農地',
+      name: '泉・外旭川（北街道）',
       x: -32,
       z: 200,
       r: 14,
@@ -3309,9 +3311,21 @@ GAME_ZONES.akita_city = {
     },
     {
       type: 'crate',
+      x: -26,
+      z: -40,
+      yBase: 'fixed',
+      yFixed: 3.3,
+      yOff: 0.5,
+      label: 'ぽぽろーど高架上の隠し備蓄箱',
+      reward: 'item',
+      itemName: 'スティムパック',
+      itemCount: 2
+    },
+    {
+      type: 'crate',
       x: -104,
       z: 81.5,
-      yBase: 'terrain',
+      yBase: 'floor',
       yOff: 0.5,
       label: '御隩櫓の備品箱',
       reward: 'weapon',
@@ -3699,8 +3713,14 @@ GAME_ZONES.akita_city = {
       ops: [
         // 1層目（中に入れる白漆喰の城郭基部）
         { op: 'enterable', id: 'kubota_yagura', x: -104, z: 80, w: 6.4, d: 6.4, h: 4.4, door: 'S', wall: [234, 230, 222], roof: [48, 54, 62], floor: [120, 104, 84], mat: 'wood' },
-        // 石垣基壇（裾）
-        { op: 'box', x: [-107.6, -100.4], z: [76.4, 83.6], y: [{ b: 'kubota_yagura', o: -0.2 }, { b: 'kubota_yagura', o: 1.4 }], rgb: [122, 118, 112], collide: false, maxDist: 95 },
+        // 石垣基壇（斜面の奥まで深く埋めて隙間・スタックを完全防止）
+        { op: 'box', x: [-107.6, -100.4], z: [76.4, 83.6], y: [{ b: 'kubota_yagura', o: -6.0 }, { b: 'kubota_yagura', o: -0.04 }], rgb: [112, 108, 102], collide: true, maxDist: 95 },
+        // 石垣の装飾腰壁（南口ドア以外を縁取る）
+        { op: 'box', x: [-107.6, -100.4], z: [83.2, 83.6], y: [{ b: 'kubota_yagura', o: -0.04 }, { b: 'kubota_yagura', o: 1.4 }], rgb: [122, 118, 112], collide: false, maxDist: 95 },
+        { op: 'box', x: [-107.6, -107.2], z: [76.4, 83.6], y: [{ b: 'kubota_yagura', o: -0.04 }, { b: 'kubota_yagura', o: 1.4 }], rgb: [122, 118, 112], collide: false, maxDist: 95 },
+        { op: 'box', x: [-100.8, -100.4], z: [76.4, 83.6], y: [{ b: 'kubota_yagura', o: -0.04 }, { b: 'kubota_yagura', o: 1.4 }], rgb: [122, 118, 112], collide: false, maxDist: 95 },
+        // 南入口の石段スロープ（地面から床面へ段差なく入れる）
+        { op: 'box', x: [-105.6, -102.4], z: [74.4, 76.8], y: [{ b: 'kubota_yagura', o: -4.0 }, { b: 'kubota_yagura', o: 0.04 }], rgb: [132, 128, 120], collide: false, maxDist: 72 },
         // 1層目の張り出した黒瓦屋根（ひさし）
         { op: 'box', x: [-108.4, -99.6], z: [75.6, 84.4], y: [{ b: 'kubota_yagura', o: 4.2 }, { b: 'kubota_yagura', o: 5.1 }], rgb: [46, 52, 60], collide: false, maxDist: 110 },
         // 2層目の白漆喰壁＋黒瓦屋根
@@ -3928,8 +3948,13 @@ GAME_ZONES.akita_city = {
     },
     {
       id: 'farm_north',
-      name: '北の農地',
+      name: '泉・外旭川（北街道）＆北口関所ゲート',
       ops: [
+        // 北口関所ゲート（土崎・Zone 2 への出入口を遠目からも視認しやすくする鉄骨アーチ＆看板）
+        { op: 'box', x: [-39.5, -38.3], z: [163.4, 164.6], y: [{ t: [-38.9, 164], o: -0.5 }, { t: [-38.9, 164], o: 6.2 }], rgb: [168, 128, 44], collide: true, maxDist: 140 },
+        { op: 'box', x: [-25.7, -24.5], z: [163.4, 164.6], y: [{ t: [-25.1, 164], o: -0.5 }, { t: [-25.1, 164], o: 6.2 }], rgb: [168, 128, 44], collide: true, maxDist: 140 },
+        { op: 'box', x: [-40.0, -24.0], z: [163.2, 164.8], y: [{ t: [-32, 164], o: 5.2 }, { t: [-32, 164], o: 6.5 }], rgb: [216, 176, 48], collide: false, maxDist: 150 },
+        { op: 'box', x: [-38.5, -25.5], z: [163.0, 165.0], y: [{ t: [-32, 164], o: 5.5 }, { t: [-32, 164], o: 6.2 }], rgb: [28, 84, 52], collide: false, maxDist: 150 },
         {
           op: 'box',
           x: [-95, -42],
@@ -7310,14 +7335,20 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     return null;
   }
 
-  // プレイヤー現在高度を考慮した足元の床面高さ（高架の下も上も歩ける）
+  // プレイヤー現在高度を考慮した足元の床面高さ（高架の下も上も歩ける＋入れる建物の床判定）
   function getWalkableSurfaceY(x, z, curY) {
-    const groundY = getBaseTerrainY(x, z);
+    let bestY = getBaseTerrainY(x, z);
     const hwY = getHighwaySurfaceY(x, z);
     if (hwY !== null && curY >= hwY - 1.35) {
-      return Math.max(groundY, hwY);
+      bestY = Math.max(bestY, hwY);
     }
-    return groundY;
+    for (let i = 0; i < indoorZones.length; i++) {
+      const z0 = indoorZones[i];
+      if (z0.floorY !== undefined && x >= z0.minX && x <= z0.maxX && z >= z0.minZ && z <= z0.maxZ) {
+        if (curY >= z0.floorY - 1.5) bestY = Math.max(bestY, z0.floorY);
+      }
+    }
+    return bestY;
   }
 
   // 材質判定（足音切替用）
@@ -8414,34 +8445,43 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       set(5, 10, COL_BLACK); set(8, 9, COL_BLACK); // 鼻と目
     }));
 
-    // 18. 秋田の小道具：竿燈（竹の節＋丸みのある提灯＋米俵紋＋御幣飾り）
-    SPRITES.kanto = autoOutline(makeSprite(28, 64, (set, rect, _w, _h, g) => {
+    // 18. 秋田の小道具：竿燈（稲穂を模した末広がりのシルエット：上段から2→3→4→5→6灯＋竹竿＋御幣飾り）
+    SPRITES.kanto = autoOutline(makeSprite(36, 64, (set, rect, _w, _h, g) => {
       const bambooH = rgb555(132, 102, 60), bamboo = rgb555(96, 72, 42), bambooD = rgb555(68, 50, 28);
       const lH = rgb555(255, 240, 168), lM = rgb555(248, 200, 96), lD = rgb555(204, 140, 52), cap = rgb555(40, 32, 26);
+      const cx = 18;
       // 親竹（中央の柱）
-      rect(13, 8, 2, 55, bamboo); rect(13, 8, 1, 55, bambooH);
-      rect(11, 59, 6, 4, bambooD); // 根元
-      // 提灯描画（丸み＋明かりグラデーション＋黒枠＋紋）
+      rect(cx - 1, 8, 2, 55, bamboo); rect(cx - 1, 8, 1, 55, bambooH);
+      rect(cx - 3, 59, 6, 4, bambooD); // 根元
+      // 提灯描画（5x7：丸み＋明かりグラデーション＋黒枠＋町紋）
       const drawLamp = (x, y) => {
-        rect(x + 1, y, 4, 1, cap);
-        g.ell(x + 2.5, y + 4, 2.6, 3.4, lM);
-        g.ell(x + 2.0, y + 3.5, 1.5, 2.2, lH);
-        rect(x + 4, y + 2, 1, 4, lD);
-        set(x + 2, y + 4, rgb555(168, 48, 36)); // 赤い町紋
-        rect(x + 1, y + 7, 4, 1, cap);
+        rect(x + 1, y, 3, 1, cap);
+        rect(x, y + 1, 5, 5, lM);
+        rect(x + 1, y + 1, 2, 4, lH);
+        rect(x + 4, y + 2, 1, 3, lD);
+        set(x + 2, y + 3, rgb555(168, 48, 36)); // 赤い町紋
+        rect(x + 1, y + 6, 3, 1, cap);
       };
-      // 上段（4灯）
-      rect(1, 11, 26, 2, bamboo); rect(1, 11, 26, 1, bambooH);
-      drawLamp(2, 13); drawLamp(8, 13); drawLamp(15, 13); drawLamp(21, 13);
-      // 中段（3灯）
-      rect(4, 27, 20, 2, bamboo); rect(4, 27, 20, 1, bambooH);
-      drawLamp(5, 29); drawLamp(11, 29); drawLamp(18, 29);
-      // 下段（2灯）
-      rect(7, 43, 14, 2, bamboo); rect(7, 43, 14, 1, bambooH);
-      drawLamp(8, 45); drawLamp(15, 45);
+      // 5段：上段ほど狭く、下段ほど広く提灯が多い実物の竿燈シルエット（2, 3, 4, 5, 6灯）
+      const tiers = [
+        { y: 10, n: 2 },
+        { y: 19, n: 3 },
+        { y: 28, n: 4 },
+        { y: 37, n: 5 },
+        { y: 46, n: 6 }
+      ];
+      for (const t of tiers) {
+        const span = t.n * 5 + (t.n - 1); // 各提灯5px + 間隔1px
+        const x0 = cx - Math.floor(span / 2);
+        rect(x0 - 1, t.y, span + 2, 2, bamboo);
+        rect(x0 - 1, t.y, span + 2, 1, bambooH);
+        for (let i = 0; i < t.n; i++) {
+          drawLamp(x0 + i * 6, t.y + 2);
+        }
+      }
       // 先端の御幣飾り（赤白金）
-      rect(13, 1, 2, 8, rgb555(216, 48, 40));
-      set(12, 3, COL_WHITE); set(15, 4, COL_WHITE); set(12, 6, lH); set(15, 7, lH);
+      rect(cx - 1, 1, 2, 8, rgb555(216, 48, 40));
+      set(cx - 2, 3, COL_WHITE); set(cx + 1, 4, COL_WHITE); set(cx - 2, 6, lH); set(cx + 1, 7, lH);
     }));
 
     // 19. 秋田の小道具：蓮（千秋公園のお堀：重なる大葉＋葉脈＋幾重の蓮花）
@@ -9286,7 +9326,7 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     if (doorSide === 'W') wallWithDoorZ(x0, x0 + t); else addBox(x0, by, z0, x0 + t, by + h, z1, ...wallRgb, true);
     if (doorSide === 'E') wallWithDoorZ(x1 - t, x1); else addBox(x1 - t, by, z0, x1, by + h, z1, ...wallRgb, true);
 
-    indoorZones.push({ minX: x0, maxX: x1, minZ: z0, maxZ: z1, mat });
+    indoorZones.push({ minX: x0, maxX: x1, minZ: z0, maxZ: z1, mat, floorY: by + 0.08 });
     return by;
   }
 
@@ -9640,7 +9680,8 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     if (dest.zoneId === currentZoneId) {
       player.x = dest.x; player.z = dest.z;
       declipEntity(player, 0.5);
-      player.y = getWalkableSurfaceY(player.x, player.z, player.y + 3);
+      const ftRefY = Math.max(getBaseTerrainY(player.x, player.z), player.y) + 3;
+      player.y = getWalkableSurfaceY(player.x, player.z, ftRefY);
       player.vy = 0; player.onGround = true;
       gameMode = 'PLAY';
       audio.sfxDiscover();
@@ -9741,6 +9782,7 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
   let toastText = '';
   let toastTimer = 0;
   let hurtFlash = 0;
+  let hurtDir = null;
   let muzzleFlash = 0;
   let recoilOffset = 0;
   let meleeSwingT = 0;
@@ -9787,7 +9829,7 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
   };
 
   const vats = { targets: [], targetIdx: 0, partIdx: 1 };
-  const pipboy = { tab: 0, itemIdx: 0, ftSel: 0, tipSel: 0, tipView: null };
+  const pipboy = { tab: 0, itemIdx: 0, ftSel: 0, tipSel: 0, tipView: null, questSel: 0, trackedQuestId: null };
 
   function showToast(msg, dur = 2.6) {
     toastText = msg;
@@ -9895,7 +9937,7 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
 
     interactables = GAME_DATA.INTERACTABLES.map(d => ({
       type: d.type, x: d.x, z: d.z,
-      y: (d.yBase === 'fixed' ? d.yFixed : getBaseTerrainY(d.x, d.z)) + d.yOff,
+      y: (d.yBase === 'fixed' ? d.yFixed : (d.yBase === 'floor' ? getWalkableSurfaceY(d.x, d.z, 999) : getBaseTerrainY(d.x, d.z))) + d.yOff,
       label: d.label, used: false, reward: d.reward,
       weapon: d.weapon, armorName: d.armorName, armorDef: d.armorDef,
       itemName: d.itemName, itemCount: d.itemCount
@@ -10205,10 +10247,10 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       if (a.revealT > 0) a.revealT -= dt;
       if (a.kind === 'void') { // 不可視の致死アノマリー（小石の波紋でのみ視認できる）
         a.t -= dt;
-        if (ad < a.r && a.t <= 0) { a.t = 1.2; damagePlayer(30, true); showToast('見えないアノマリーに触れた！', 1.2); }
+        if (ad < a.r && a.t <= 0) { a.t = 1.2; damagePlayer(30, true, a.x, a.z); showToast('見えないアノマリーに触れた！', 1.2); }
       } else if (a.kind === 'shock') {
         a.t -= dt;
-        if (ad < a.r && a.t <= 0) { a.t = 1.6; damagePlayer(9); showToast('アノマリーの放電！', 0.9); }
+        if (ad < a.r && a.t <= 0) { a.t = 1.6; damagePlayer(9, false, a.x, a.z); showToast('アノマリーの放電！', 0.9); }
       } else if (a.kind === 'push') {
         if (ad < a.r && ad > 0.05) {
           const px = player.x + (player.x - a.x) / ad * 2.6 * dt;
@@ -10379,16 +10421,17 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
         }
         const hitChance = Math.max(0.25, 0.72 - tDist * 0.015);
         if (foe) damageEnemyByEnemy(e, foe);
-        else if (Math.random() < hitChance) damagePlayer(e.dmg);
+        else if (Math.random() < hitChance) damagePlayer(e.dmg, false, e.x, e.z);
       }
     }
   }
 
-  function damagePlayer(amt, noArmor) {
+  function damagePlayer(amt, noArmor, srcX, srcZ) {
     if (!noArmor) amt = amt * (1 - Math.max(1, player.stats.end - sludgeDebuff) * 0.02); // たいりょくでダメージ軽減（最大20%）
     if (!noArmor && player.armorDef > 0) amt = Math.max(1, amt - player.armorDef);
     player.hp -= amt;
     hurtFlash = 1.0;
+    hurtDir = (srcX !== undefined && srcZ !== undefined) ? Math.atan2(srcX - player.x, srcZ - player.z) : null;
     audio.sfxPlayerHurt();
     if (player.hp <= 0) {
       player.hp = 0;
@@ -10888,6 +10931,9 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     const q = GAME_QUESTS[id];
     if (!q || gameFlags['quest_' + id]) return;
     gameFlags['quest_' + id] = true;
+    if (!pipboy.trackedQuestId || (GAME_QUESTS[pipboy.trackedQuestId] && gameFlags[GAME_QUESTS[pipboy.trackedQuestId].doneFlag])) {
+      pipboy.trackedQuestId = id;
+    }
     showToast(`クエスト受注：${q.title}`, 3.0);
     audio.sfxPipClick();
   }
@@ -10898,7 +10944,7 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     return list.length > 0 ? list[0] : null;
   }
 
-  // PIP-BOY表示用：受注済みクエスト一覧（進行中を優先して最大3件）
+  // PIP-BOY表示用：受注済みクエスト一覧（進行中を優先して最大3件、追跡情報付き）
   function activeQuestList() {
     const active = [];
     const done = [];
@@ -10906,13 +10952,48 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       const q = GAME_QUESTS[id];
       if (!gameFlags['quest_' + id]) continue;
       if (gameFlags[q.doneFlag]) {
-        done.push({ title: q.title, objective: '（完了）', done: true });
+        done.push({ id, title: q.title, objective: '（完了）', done: true, target: null });
       } else {
         const next = q.objectives.find(o => !gameFlags[o.flag]);
-        active.push({ title: q.title, objective: next ? next.text : (q.reportText || '依頼主に報告する'), done: false });
+        active.push({
+          id,
+          title: q.title,
+          objective: next ? next.text : (q.reportText || '依頼主に報告する'),
+          done: false,
+          target: next ? (next.target || null) : (q.reportTarget || null)
+        });
       }
     }
+    if (pipboy.trackedQuestId && !active.some(a => a.id === pipboy.trackedQuestId)) {
+      pipboy.trackedQuestId = active.length > 0 ? active[0].id : null;
+    } else if (!pipboy.trackedQuestId && active.length > 0) {
+      pipboy.trackedQuestId = active[0].id;
+    }
+    for (const a of active) a.tracked = (a.id === pipboy.trackedQuestId);
     return active.concat(done).slice(0, 3);
+  }
+
+  // 追跡中クエストの現在ゾーン内目的地（他ゾーン目標なら最寄りの進行ポータルを指す）
+  function getTrackedQuestTarget() {
+    const list = activeQuestList();
+    const tr = list.find(q => !q.done && q.tracked) || list.find(q => !q.done);
+    if (!tr || !tr.target) return null;
+    const t = tr.target;
+    if (t.zone === currentZoneId) {
+      return { x: t.x, z: t.z, label: t.label || tr.title, title: tr.title, crossZone: false };
+    }
+    const portals = GAME_DATA.PORTALS || [];
+    if (portals.length > 0) {
+      let bestP = portals.find(p => p.toZone === t.zone);
+      if (!bestP && t.zone.startsWith('serion')) bestP = portals.find(p => p.toZone && p.toZone.startsWith('serion'));
+      if (!bestP && t.zone.startsWith('sky')) bestP = portals.find(p => p.toZone && p.toZone.startsWith('sky'));
+      if (!bestP) {
+        bestP = portals[0];
+        for (const p of portals) if (p.z > bestP.z) bestP = p;
+      }
+      return { x: bestP.x, z: bestP.z, label: bestP.label || t.label || tr.title, title: tr.title, crossZone: true };
+    }
+    return null;
   }
 
   function gotoDlgNode(nodeId) {
@@ -11622,8 +11703,21 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     // 5. 一人称武器スプライト＆被弾フラッシュ＆ビューポート枠
     drawWeaponViewmodel();
     if (hurtFlash > 0) {
-      fillRectDither(VP_X, VP_Y, VP_W, 8, COL_RED, COL_RED, 10);
-      fillRectDither(VP_X, VP_Y + VP_H - 8, VP_W, 8, COL_RED, COL_RED, 10);
+      const band = Math.max(6, Math.round(12 * hurtFlash));
+      if (hurtDir === null) {
+        fillRectDither(VP_X, VP_Y, VP_W, band, COL_RED, COL_RED, 10);
+        fillRectDither(VP_X, VP_Y + VP_H - band, VP_W, band, COL_RED, COL_RED, 10);
+      } else {
+        let rel = hurtDir - player.yaw;
+        while (rel > Math.PI) rel -= Math.PI * 2;
+        while (rel < -Math.PI) rel += Math.PI * 2;
+        const cosR = Math.cos(rel);
+        const sinR = Math.sin(rel);
+        if (cosR > 0.30)  fillRectDither(VP_X, VP_Y, VP_W, band, COL_RED, COL_RED, 11);                  // 正面→上辺
+        if (cosR < -0.30) fillRectDither(VP_X, VP_Y + VP_H - band, VP_W, band, COL_RED, COL_RED, 11);    // 背後→下辺
+        if (sinR > 0.30)  fillRectDither(VP_X + VP_W - band, VP_Y, band, VP_H, COL_RED, COL_RED, 11);    // 右→右辺
+        if (sinR < -0.30) fillRectDither(VP_X, VP_Y, band, VP_H, COL_RED, COL_RED, 11);                  // 左→左辺
+      }
     }
     drawRect(VP_X - 1, VP_Y - 1, VP_W + 2, VP_H + 2, COL_METAL_LIGHT);
 
@@ -11953,8 +12047,11 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
         drawMode5Text(d.lbl, sx, compY + 2, 10, d.lbl === '北' ? '#f8c848' : '#f8f8f8', 'center');
       }
     }
-    let gx = null, gz = null;
-    if (currentZoneId === 'country_elevator') { gx = 0; gz = 32; }
+    let gx = null, gz = null, isQuestGoal = false;
+    const qt = getTrackedQuestTarget();
+    if (qt) {
+      gx = qt.x; gz = qt.z; isQuestGoal = true;
+    } else if (currentZoneId === 'country_elevator') { gx = 0; gz = 32; }
     else if (GAME_DATA.PORTALS && GAME_DATA.PORTALS.length > 0) {
       let bestP = GAME_DATA.PORTALS[0];
       for (const p of GAME_DATA.PORTALS) { if (p.z > bestP.z) bestP = p; }
@@ -11966,8 +12063,12 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       while (qRel > Math.PI) qRel -= Math.PI * 2;
       while (qRel < -Math.PI) qRel += Math.PI * 2;
       const qx = Math.max(compX + 8, Math.min(compX + compW - 8, compCx + qRel * 62));
-      uiCtx.fillStyle = '#f8c848';
-      uiCtx.fillRect((qx - 3) | 0, compY + 1, 6, 3);
+      if (isQuestGoal) {
+        drawMode5Text('★', qx, compY + 1, 10, '#ffe048', 'center');
+      } else {
+        uiCtx.fillStyle = '#f8c848';
+        uiCtx.fillRect((qx - 3) | 0, compY + 1, 6, 3);
+      }
     }
 
     let locName = zt('worldName', '荒廃の秋田');
@@ -11975,7 +12076,13 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       if (Math.hypot(player.x - l.x, player.z - l.z) < l.r + 3) { locName = l.name; break; }
     }
     drawMode5Text(locName, 192, 184, locName.length > 10 ? 10 : 11, '#f8f8f8');
-    drawMode5Text(`標高 ${player.y >= 0 ? '+' : ''}${player.y.toFixed(1)}m`, 192, 197, 10, '#a8c8f0');
+    if (isQuestGoal && qt) {
+      const qDist = Math.round(Math.hypot(qt.x - player.x, qt.z - player.z));
+      const qStr = `★${qt.label} ${qDist}m`;
+      drawMode5Text(qStr.length > 14 ? qStr.slice(0, 13) + '…' : qStr, 192, 197, 10, '#ffe068');
+    } else {
+      drawMode5Text(`標高 ${player.y >= 0 ? '+' : ''}${player.y.toFixed(1)}m`, 192, 197, 10, '#a8c8f0');
+    }
 
     // 右列：装備武器＆残弾数＆耐久度バー
     const wi = player.weaponIdx;
@@ -12045,16 +12152,23 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     if (it.count <= 0 && it.armorDef !== undefined && player.armorName === it.name) {
       player.armorName = 'ボロボロの服';
       player.armorDef = 0;
-      showToast(`${it.name} を ${price} ほっぺで売った！（防具が外れた）`, 2.0);
+      showToast(`${it.name} を ${price} Pt.で売った！（防具が外れた）`, 2.0);
     } else {
-      showToast(`${it.name} を ${price} ほっぺで売った！`, 1.5);
+      showToast(`${it.name} を ${price} Pt.で売った！`, 1.5);
     }
     audio.sfxPickup();
+  }
+  function shopOwnedLabel(g) {
+    if (g.kind === 'ammo') return `所持:${player.ammo[g.ammoIdx] || 0}`;
+    const it = player.items.find(x => x.name === g.name);
+    const cnt = it ? it.count : 0;
+    if (g.kind === 'armor' && player.armorName === g.name) return `E/所持:${cnt}`;
+    return `所持:${cnt}`;
   }
   function renderShopUi() {
     drawMode5Window(10, 6, 492, 212, { bg: '#1c1408', outer: '#f8c848', inner: '#a87818' });
     drawMode5Text(shopState.def.name, 22, 12, 14, '#f8c848');
-    drawMode5Text(`所持ほっぺ：${player.caps} 個`, 330, 12, 12, '#f8d868');
+    drawMode5Text(`所持ほっぺ：${player.caps} Pt.`, 320, 12, 12, '#f8d868');
     drawMode5Text(shopState.mode === 'buy' ? '▶ 買う　　売る' : '　買う　▶ 売る', 22, 36, 12, '#f8f8f8');
     drawMode5Text('←→ / TAB：買う・売る切替', 250, 36, 10, '#c8e0f8');
     const list = shopState.mode === 'buy' ? shopState.def.goods : shopSellList();
@@ -12065,10 +12179,15 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       const g = list[i];
       const price = shopState.mode === 'buy' ? shopPrice(g) : Math.max(1, Math.floor(GAME_DATA.ITEM_INFO[g.name].price / 2));
       const extra = shopState.mode === 'buy'
-        ? (g.kind === 'armor' ? `（防御+${g.armorDef}）` : '')
+        ? (g.kind === 'armor' ? `(防+${g.armorDef})` : '')
         : ` ×${g.count}`;
+      const ownTxt = shopState.mode === 'buy' ? `[${shopOwnedLabel(g)}]` : '';
       const afford = shopState.mode !== 'buy' || player.caps >= price;
-      drawMode5Text(`${i === shopState.sel ? '▶' : '　'}${g.name}${extra}　…　${price} ほっぺ`, 26, 62 + i * 17, 12, i === shopState.sel ? '#f8f8f8' : (afford ? '#f8e8b0' : '#a08868'));
+      const y = 62 + i * 17;
+      const col = i === shopState.sel ? '#f8f8f8' : (afford ? '#f8e8b0' : '#a08868');
+      drawMode5Text(`${i === shopState.sel ? '▶' : '　'}${g.name}${extra}`, 24, y, 11, col);
+      if (ownTxt) drawMode5Text(ownTxt, 336, y, 10, '#98d8a8', 'right');
+      drawMode5Text(`${price} Pt.`, 484, y, 11, col, 'right');
     }
     drawMode5Text('↑↓ 選択　E 決定　ESC 閉じる', 256, 198, 11, '#b0f8c0', 'center');
   }
@@ -12143,19 +12262,27 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       drawMode5Text(`体力 (HP)　：${Math.ceil(player.hp)} / ${player.maxHp}`, 26, 53, 11, '#78f890');
       drawMode5Text(`行動力(AP) ：${Math.floor(player.ap)} / ${player.maxAp}`, 264, 53, 11, '#78e8f8');
       drawMode5Text(`放射能(RAD)：${Math.floor(player.rad)} / 100`, 26, 68, 11, player.rad > 30 ? '#f8c848' : '#78f890');
-      drawMode5Text(`所持ほっぺ ：${player.caps} 個`, 264, 68, 11, '#f8d868');
+      drawMode5Text(`所持ほっぺ ：${player.caps} Pt.`, 264, 68, 11, '#f8d868');
       drawMode5Text(`撃破数　　 ：${player.kills} / ${enemies.length}`, 26, 83, 11, '#f8c848');
       drawMode5Text(`装備防具　 ：${player.armorName}(+${player.armorDef})`, 264, 83, 10, '#88f8a0');
       { const st = player.stats; drawMode5Text(`能力：ちから${st.str} かん${st.per} たい${st.end} カリ${st.cha} かし${st.int} すば${st.agi} うん${st.luck}`, 26, 98, 10, '#c8e0f8'); }
 
-      drawMode5Text('【クエスト】', 26, 114, 11, '#f8d868');
+      drawMode5Text('【クエスト】（↑↓選択 ／ E・決定で追跡切替）', 26, 114, 10, '#f8d868');
       const qlist = activeQuestList();
       if (qlist.length > 0) {
+        if (pipboy.questSel >= qlist.length) pipboy.questSel = 0;
         for (let i = 0; i < qlist.length; i++) {
           const q = qlist[i];
           const qy = 130 + i * 16;
-          const line = `・${q.title}｜${q.objective}`;
-          drawMode5Text(line.length > 44 ? line.slice(0, 43) + '…' : line, 26, qy, 10, q.done ? '#78a888' : '#f8f8f8');
+          const isSel = i === pipboy.questSel;
+          if (isSel) {
+            uiCtx.fillStyle = '#185828';
+            uiCtx.fillRect(22, qy - 1, 468, 14);
+          }
+          const mark = q.done ? '✓' : (q.tracked ? '★' : '・');
+          const line = `${isSel ? '▶' : ' '}${mark}${q.title}｜${q.objective}`;
+          const col = q.done ? '#78a888' : (q.tracked ? '#ffe068' : (isSel ? '#ffffff' : '#c8e8d0'));
+          drawMode5Text(line.length > 44 ? line.slice(0, 43) + '…' : line, 24, qy, 10, col);
         }
       } else {
         drawMode5Text(zt('quest1', '・北東山頂の廃神社（千本鳥居）を登り、'), 26, 130, 11, '#f8f8f8');
@@ -12164,17 +12291,60 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       drawMode5Text(`・発見済みロケーション：${locations.filter(l => l.discovered).length} / ${locations.length}`, 26, 184, 11, '#88f8a0');
       drawMode5Text('[S] セーブ（ブラウザに保存）', 330, 185, 10, '#c8e0f8');
     } else if (pipboy.tab === 1) {
-      drawMode5Text('所持品（↑↓で選択 ／ E または ENTER で使用）', 26, 34, 11, '#f8d868');
-      for (let i = 0; i < player.items.length; i++) {
+      // 現在ステータス＋選択中アイテムの回復/装備見込みプレビュー
+      const curHp = Math.ceil(player.hp);
+      const curRad = Math.floor(player.rad);
+      const curAp = Math.floor(player.ap);
+      const pendingHp = Math.round(player.healPool || 0);
+      const selIt = player.items[pipboy.itemIdx];
+      let preview = '';
+      if (selIt) {
+        if (selIt.armorDef !== undefined) {
+          preview = (player.armorName === selIt.name)
+            ? `装備中（防御+${selIt.armorDef}）`
+            : `装備時：防御 ${player.armorDef} → ${selIt.armorDef}`;
+        } else if (selIt.name === 'スティムパック') {
+          const after = Math.min(player.maxHp, curHp + pendingHp + 45);
+          preview = `使用見込：HP ${curHp}${pendingHp ? '+' + pendingHp : ''} → ${after}/${player.maxHp}`;
+        } else if (selIt.name === 'ヌカ・ラムネ') {
+          const afterH = Math.min(player.maxHp, curHp + pendingHp + 20);
+          const afterA = Math.min(player.maxAp, curAp + 40);
+          const afterR = Math.min(100, curRad + 2);
+          preview = `見込：HP→${afterH} AP→${afterA} RAD→${afterR}`;
+        } else if (selIt.name === 'RADアウェイ') {
+          const afterR = Math.max(0, curRad - 50);
+          preview = `使用見込：RAD ${curRad} → ${afterR}/100`;
+        } else if (selIt.name === 'ババヘラ・ソルベ') {
+          const afterH = Math.min(player.maxHp, curHp + pendingHp + 30);
+          preview = `使用見込：HP ${curHp}${pendingHp ? '+' + pendingHp : ''} → ${afterH}/${player.maxHp}`;
+        } else if (selIt.name === 'いぶりがっこ') {
+          const afterH = Math.min(player.maxHp, curHp + pendingHp + 15);
+          const afterR = Math.max(0, curRad - 10);
+          preview = `見込：HP→${afterH}/${player.maxHp} RAD→${afterR}`;
+        }
+      }
+      drawMode5Text(`HP:${curHp}/${player.maxHp}${pendingHp ? '(+' + pendingHp + ')' : ''}  RAD:${curRad}/100  AP:${curAp}/${player.maxAp}`, 24, 33, 10, '#78f890');
+      if (preview) drawMode5Text(preview, 24, 46, 10, '#ffe068');
+      else drawMode5Text('所持品（↑↓で選択 ／ E または ENTER で使用・装備）', 24, 46, 10, '#f8d868');
+
+      const maxVis = 4;
+      const startIdx = Math.max(0, Math.min(pipboy.itemIdx - 1, player.items.length - maxVis));
+      const endIdx = Math.min(player.items.length, startIdx + maxVis);
+      for (let i = startIdx; i < endIdx; i++) {
         const it = player.items[i];
-        const y = 52 + i * 35;
+        const row = i - startIdx;
+        const y = 62 + row * 33;
         const sel = i === pipboy.itemIdx;
         if (sel) {
           uiCtx.fillStyle = '#185828';
-          uiCtx.fillRect(22, y - 2, 468, 30);
+          uiCtx.fillRect(22, y - 2, 468, 29);
         }
-        drawMode5Text(`${sel ? '▶' : '　'}${it.name}　×${it.count}`, 28, y, 12, sel ? '#f8f8f8' : '#88f8a0');
-        drawMode5Text(`　　${it.desc}`, 34, y + 14, 10, '#98d8a8');
+        const eqBadge = (it.armorDef !== undefined && player.armorName === it.name) ? '[E] ' : '';
+        drawMode5Text(`${sel ? '▶' : '　'}${eqBadge}${it.name}　×${it.count}`, 26, y, 12, sel ? '#f8f8f8' : (eqBadge ? '#ffe068' : '#88f8a0'));
+        drawMode5Text(`　　${it.desc}`, 32, y + 14, 10, '#98d8a8');
+      }
+      if (player.items.length > maxVis) {
+        drawMode5Text(`${pipboy.itemIdx + 1}/${player.items.length}`, 484, 33, 10, '#98d8a8', 'right');
       }
     } else {
       // 高低差レーダーマップ（512x224上で4:3表示時に正方形になる 252x156 比率）
@@ -12206,6 +12376,14 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
         uiCtx.fillStyle = l.discovered ? '#f8f8f8' : '#f8c848';
         uiCtx.fillRect(lx - 3, ly - 2, 6, 4);
       }
+      // ゾーン出入口ポータル（次エリアへの道筋を明確に表示）
+      for (const p of (GAME_DATA.PORTALS || [])) {
+        const [px, py] = toMap(p.x, p.z);
+        uiCtx.fillStyle = '#50f8d8';
+        uiCtx.fillRect(px - 3, py - 3, 7, 7);
+        uiCtx.fillStyle = '#08180c';
+        uiCtx.fillRect(px - 1, py - 1, 3, 3);
+      }
       for (const e of enemies) {
         if (!e.alive) continue;
         const [ex, ey] = toMap(e.x, e.z);
@@ -12218,6 +12396,14 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       // 向きインジケータ
       uiCtx.fillStyle = '#f8f8f8';
       uiCtx.fillRect((plx + Math.sin(player.yaw) * 10 - 1) | 0, (ply - Math.cos(player.yaw) * 6 - 1) | 0, 3, 2);
+
+      // 追跡中クエストの目的地マーカー（点滅する★）
+      const mapQt = getTrackedQuestTarget();
+      if (mapQt) {
+        const [qmx, qmy] = toMap(mapQt.x, mapQt.z);
+        const blink = (((gameTime * 3.5) | 0) & 1) === 0;
+        drawMode5Text('★', qmx, qmy - 5, 11, blink ? '#ffe848' : '#ff9838', 'center');
+      }
 
       // ファストトラベル一覧と地図上のターゲットハイライト
       const ftList = getFastTravelList();
@@ -12232,11 +12418,12 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
         }
       }
 
-      // コンパクト凡例（2行）
-      drawMode5Text('■自', 286, 35, 10, '#50e8f8');
-      drawMode5Text('■敵', 322, 35, 10, '#f85850');
-      drawMode5Text('■名所', 358, 35, 10, '#f8f8f8');
-      drawMode5Text('↑北(N)', 416, 35, 10, '#88f8a0');
+      // コンパクト凡例
+      drawMode5Text('■自', 284, 35, 10, '#50e8f8');
+      drawMode5Text('■敵', 316, 35, 10, '#f85850');
+      drawMode5Text('■出口', 348, 35, 10, '#50f8d8');
+      drawMode5Text('★目標', 394, 35, 10, '#ffe848');
+      drawMode5Text('↑北', 446, 35, 10, '#88f8a0');
 
       drawMode5Text('【ファストトラベル】', 286, 51, 11, '#f8d868');
       const ftBlock = fastTravelBlockReason();
@@ -12544,6 +12731,25 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
         audio.sfxPipClick();
       }
       else if (e.code === 'KeyS' && pipboy.tab === 0) { saveGame(true); }
+      else if (pipboy.tab === 0) {
+        const qlist = activeQuestList();
+        if (qlist.length > 0) {
+          if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+            pipboy.questSel = (pipboy.questSel + qlist.length - 1) % qlist.length;
+            audio.sfxPipClick();
+          } else if (e.code === 'ArrowDown') {
+            pipboy.questSel = (pipboy.questSel + 1) % qlist.length;
+            audio.sfxPipClick();
+          } else if (e.code === 'Enter' || e.code === 'KeyE') {
+            const q = qlist[pipboy.questSel];
+            if (q && !q.done) {
+              pipboy.trackedQuestId = q.id;
+              audio.sfxPipClick();
+              showToast(`追跡中クエスト：${q.title}`, 2.0);
+            }
+          }
+        }
+      }
       else if (pipboy.tab === 1) {
         if (e.code === 'ArrowUp' || e.code === 'KeyW') {
           pipboy.itemIdx = (pipboy.itemIdx + player.items.length - 1) % player.items.length;
