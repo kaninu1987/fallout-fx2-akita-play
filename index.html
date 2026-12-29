@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>FALLOUT FX2：荒廃の秋田 [v0.10.5] - SFC / SUPER FX 2</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>FALLOUT FX2：荒廃の秋田 [v0.10.6] - SFC / SUPER FX 2</title>
   <!-- SFCドットフォント (Mode 5 ハイレゾ文字レイヤー用) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -369,19 +369,38 @@
       -webkit-user-select: none;
       user-select: none;
     }
-    #tLook { position: absolute; inset: 0; touch-action: none; }
-    #tStick {
-      position: absolute; left: 16px; bottom: 16px;
-      width: 108px; height: 108px; border-radius: 50%;
-      background: rgba(18, 28, 20, 0.35);
-      border: 2px solid rgba(140, 255, 170, 0.45);
+    #tMoveZone {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 50%;
       touch-action: none;
+    }
+    #tLook {
+      position: absolute;
+      left: 50%; right: 0; top: 0; bottom: 0;
+      touch-action: none;
+    }
+    #tStick {
+      position: absolute;
+      left: calc(16px + env(safe-area-inset-left, 0px));
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      width: 108px; height: 108px; border-radius: 50%;
+      background: rgba(18, 28, 20, 0.25);
+      border: 2px dashed rgba(140, 255, 170, 0.35);
+      opacity: 0.55;
+      pointer-events: none;
+      transition: opacity 0.12s ease;
+    }
+    #tStick.active {
+      background: rgba(18, 28, 20, 0.42);
+      border: 2px solid rgba(140, 255, 170, 0.7);
+      opacity: 0.95;
     }
     #tKnob {
       position: absolute; left: 50%; top: 50%;
       width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
-      background: rgba(140, 255, 170, 0.35);
-      border: 2px solid rgba(210, 255, 220, 0.65);
+      background: rgba(140, 255, 170, 0.4);
+      border: 2px solid rgba(210, 255, 220, 0.75);
       pointer-events: none;
     }
     .tbtn {
@@ -397,12 +416,13 @@
       touch-action: none;
     }
     .tbtn.on { background: rgba(88, 255, 122, 0.5); color: #ffffff; }
-    #tFire   { right: 18px;  bottom: 16px;  width: 72px; height: 72px; font-size: 16px; }
-    #tAct    { right: 108px; bottom: 36px;  width: 60px; height: 60px; }
-    #tVats   { right: 20px;  bottom: 92px;  width: 56px; height: 56px; font-size: 11px; }
-    #tJump   { right: 96px;  bottom: 96px;  width: 52px; height: 52px; }
-    #tStone  { right: 172px; bottom: 24px; width: 52px; height: 52px; }
-    #tSnap   { left: 10px; top: 10px; width: 52px; height: 52px; }
+    #tFire   { right: calc(18px + env(safe-area-inset-right, 0px));  bottom: calc(16px + env(safe-area-inset-bottom, 0px));  width: 72px; height: 72px; font-size: 16px; }
+    #tAct    { right: calc(108px + env(safe-area-inset-right, 0px)); bottom: calc(36px + env(safe-area-inset-bottom, 0px));  width: 60px; height: 60px; }
+    #tVats   { right: calc(20px + env(safe-area-inset-right, 0px));  bottom: calc(92px + env(safe-area-inset-bottom, 0px));  width: 56px; height: 56px; font-size: 11px; }
+    #tJump   { right: calc(96px + env(safe-area-inset-right, 0px));  bottom: calc(96px + env(safe-area-inset-bottom, 0px));  width: 52px; height: 52px; }
+    #tStone  { right: calc(172px + env(safe-area-inset-right, 0px)); bottom: calc(24px + env(safe-area-inset-bottom, 0px));  width: 52px; height: 52px; }
+    #tSnap   { left: calc(10px + env(safe-area-inset-left, 0px));    top: calc(10px + env(safe-area-inset-top, 0px));        width: 48px; height: 48px; font-size: 12px; }
+    #tFs     { left: calc(64px + env(safe-area-inset-left, 0px));    top: calc(10px + env(safe-area-inset-top, 0px));        width: 48px; height: 48px; font-size: 11px; }
     /* スナップショット（状態＋スクショ＋コメントの保存パネル） */
     #snapUI { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.55); }
     #snapUI.open { display: flex; }
@@ -419,23 +439,24 @@
     .snapItem { border: 1px solid #333f4c; border-radius: 6px; padding: 6px 8px; margin-top: 6px; font-size: 12px; }
     .snapCmt { color: #ffd97a; margin: 2px 0 6px; white-space: pre-wrap; }
     .snapNote { margin-top: 8px; font-size: 12px; color: #9fb4c8; }
-    #tPip    { right: 12px;  top: 10px; width: 46px; height: 46px; font-size: 11px; }
-    #tBack   { right: 64px;  top: 10px; width: 46px; height: 46px; font-size: 11px; }
-    #tReload { right: 116px; top: 10px; width: 46px; height: 46px; }
-    #tWeapon { right: 168px; top: 10px; width: 46px; height: 46px; font-size: 11px; }
+    #tPip    { right: calc(12px + env(safe-area-inset-right, 0px));  top: calc(10px + env(safe-area-inset-top, 0px)); width: 46px; height: 46px; font-size: 11px; }
+    #tBack   { right: calc(64px + env(safe-area-inset-right, 0px));  top: calc(10px + env(safe-area-inset-top, 0px)); width: 46px; height: 46px; font-size: 11px; }
+    #tReload { right: calc(116px + env(safe-area-inset-right, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); width: 46px; height: 46px; }
+    #tWeapon { right: calc(168px + env(safe-area-inset-right, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); width: 46px; height: 46px; font-size: 11px; }
     /* メニュー用十字キー：左下に上下、右下に左右（画面中央の文章に被せない） */
-    #tUp     { left: 14px;  bottom: 66px; width: 48px; height: 48px; }
-    #tDown   { left: 14px;  bottom: 10px; width: 48px; height: 48px; }
-    #tLeft   { right: 84px; bottom: 78px; width: 48px; height: 48px; }
-    #tRight  { right: 14px; bottom: 78px; width: 48px; height: 48px; }
+    #tUp     { left: calc(14px + env(safe-area-inset-left, 0px));   bottom: calc(66px + env(safe-area-inset-bottom, 0px)); width: 48px; height: 48px; }
+    #tDown   { left: calc(14px + env(safe-area-inset-left, 0px));   bottom: calc(10px + env(safe-area-inset-bottom, 0px)); width: 48px; height: 48px; }
+    #tLeft   { right: calc(84px + env(safe-area-inset-right, 0px)); bottom: calc(78px + env(safe-area-inset-bottom, 0px)); width: 48px; height: 48px; }
+    #tRight  { right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(78px + env(safe-area-inset-bottom, 0px)); width: 48px; height: 48px; }
     /* メニュー時は上段ボタンを隠し、決定/戻を右下クラスタへ寄せる */
     #touchUI.menu #tPip, #touchUI.menu #tReload, #touchUI.menu #tWeapon { display: none; }
-    #touchUI.menu #tAct  { right: 14px; bottom: 10px; }
-    #touchUI.menu #tBack { top: auto; right: 86px; bottom: 16px; }
+    #touchUI.menu #tAct  { right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+    #touchUI.menu #tBack { top: auto; right: calc(86px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
     #touchUI .menu-only { display: none; }
     #touchUI.menu .menu-only { display: flex; }
     #touchUI.menu .play-only { display: none; }
     #touchUI.menu #tStick { display: none; }
+    #touchUI.menu #tMoveZone { display: none; }
 
     /* 日本語操作ガイドパネル */
     .controls-guide {
@@ -477,6 +498,109 @@
       .crt-housing { padding: 8px; border-radius: 14px; }
       .hw-bar { padding: 6px 8px; }
       .controls-guide { font-size: 11px; grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* スマホ横型フルスクリーン / 全画面トグル時（4:3画面を最大化し、操作UIを画面全体へ拡張） */
+    body.mobile-fs {
+      background: #000;
+      min-height: 0;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    body.mobile-fs .hw-bar,
+    body.mobile-fs .bezel-footer,
+    body.mobile-fs .controls-guide {
+      display: none !important;
+    }
+    body.mobile-fs .console-shell {
+      max-width: none;
+      width: 100vw;
+      width: 100dvw;
+      height: 100vh;
+      height: 100dvh;
+      padding: 0;
+      gap: 0;
+      justify-content: center;
+    }
+    body.mobile-fs .crt-housing {
+      max-width: none;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: #000;
+      box-shadow: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    body.mobile-fs .crt-bezel {
+      width: min(100vw, calc(100vh * 4 / 3));
+      width: min(100dvw, calc(100dvh * 4 / 3));
+      height: auto;
+      aspect-ratio: 4 / 3;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    body.mobile-fs #touchUI {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+    }
+
+    @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+      html, body {
+        background: #000;
+        min-height: 0;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .hw-bar,
+      .bezel-footer,
+      .controls-guide {
+        display: none !important;
+      }
+      .console-shell {
+        max-width: none;
+        width: 100vw;
+        width: 100dvw;
+        height: 100vh;
+        height: 100dvh;
+        padding: 0;
+        gap: 0;
+        justify-content: center;
+      }
+      .crt-housing {
+        max-width: none;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: #000;
+        box-shadow: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .crt-bezel {
+        width: min(100vw, calc(100vh * 4 / 3));
+        width: min(100dvw, calc(100dvh * 4 / 3));
+        height: auto;
+        aspect-ratio: 4 / 3;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      #touchUI {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+      }
     }
   </style>
 </head>
@@ -524,6 +648,7 @@
         <div class="crt-overlay"></div>
         <div id="lockHint" class="lock-hint">画面クリックでマウス照準ロック（ESCで解除）</div>
         <div id="touchUI">
+          <div id="tMoveZone" class="play-only"></div>
           <div id="tLook"></div>
           <div id="tStick"><div id="tKnob"></div></div>
           <button type="button" class="tbtn play-only" id="tFire">攻撃</button>
@@ -532,6 +657,7 @@
           <button type="button" class="tbtn play-only" id="tJump">跳</button>
           <button type="button" class="tbtn play-only" id="tStone">石</button>
           <button type="button" class="tbtn play-only" id="tSnap">記録</button>
+          <button type="button" class="tbtn" id="tFs">全画面</button>
           <button type="button" class="tbtn" id="tPip">PIP</button>
           <button type="button" class="tbtn" id="tBack">戻</button>
           <button type="button" class="tbtn play-only" id="tReload">R</button>
@@ -563,7 +689,7 @@
       <div class="key-row"><span class="kbd">E</span> 調べる・自販機・端末 / <span class="kbd">H</span> 回復</div>
       <div class="key-row"><span class="kbd">TAB</span> / <span class="kbd">P</span> <span class="key-accent">PIP-BOY 3000 JP</span>（地図・装備）</div>
       <div class="key-row"><span class="kbd">目標</span> <span class="key-accent">PIP-BOY (TAB)</span> のクエストを確認</div>
-      <div class="key-row"><span class="kbd">スマホ</span> 左スティック移動（目一杯倒すとダッシュ）/ 画面右側ドラッグで視点 / 各ボタンで攻撃・決定・VATS等</div>
+      <div class="key-row"><span class="kbd">スマホ</span> 画面左側の任意位置をタッチ＆ドラッグで滑らかアナログ移動（大きく倒すとダッシュ）/ 右側ドラッグで視点 / 横向き全画面対応</div>
     </div>
   </div>
 
@@ -605,7 +731,7 @@
 // 共通データ（全ゾーン共通のバランス・所持品・音楽など）。
 // ゾーン固有のデータ（地形・建物・敵・配置）は zone_*.js の GAME_ZONES 側にある。
 const GAME_DATA = {
-  VERSION: 'v0.10.5',
+  VERSION: 'v0.10.6',
   DEFAULT_ZONE: 'ueno', // プロローグ：荒廃した上野駅前（家族と会話→こまち移動→Zone 1 秋田駅）
   WEAPONS: [
     { name: '十ミリ拳銃',   dmg: 18, magSize: 12, rate: 0.28, apCost: 18, range: 36, pellets: 1, spread: 0.025, laser: false, maxDur: 28 },
@@ -9994,12 +10120,16 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       player.pitch = Math.max(-0.62, Math.min(0.62, player.pitch + mouseEdgeY * dt * 1.15 * edgeSens));
     }
 
-    // WASD 移動
+    // WASD 移動 + タッチ左スティックの滑らかアナログ移動
     let moveF = 0, moveR = 0;
     if (K('KeyW')) moveF += 1;
     if (K('KeyS')) moveF -= 1;
     if (K('KeyD')) moveR += 1;
     if (K('KeyA')) moveR -= 1;
+    if (touchState.stickX !== 0 || touchState.stickY !== 0) {
+      moveF -= touchState.stickY;
+      moveR += touchState.stickX;
+    }
 
     const sprinting = (K('ShiftLeft') || K('ShiftRight')) && player.ap > 5;
     let slowF = 1; // 水中などの減速エリア
@@ -10009,7 +10139,7 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     const speed = (sprinting ? 7.6 : 5.0) * (1 + (Math.max(1, player.stats.agi - sludgeDebuff) - 5) * 0.04) * slowF; // すばやさで移動速度増減
     if (moveF !== 0 || moveR !== 0) {
       const len = Math.hypot(moveF, moveR);
-      moveF /= len; moveR /= len;
+      if (len > 1) { moveF /= len; moveR /= len; }
       if (sprinting) player.ap = Math.max(0, player.ap - dt * 14);
       const vx = (Math.sin(player.yaw) * moveF + Math.cos(player.yaw) * moveR) * speed * dt;
       const vz = (Math.cos(player.yaw) * moveF - Math.sin(player.yaw) * moveR) * speed * dt;
@@ -12185,6 +12315,16 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     mouseEdgeY = 0;
     mouseInCanvas = false;
     for (const k in keys) keys[k] = false;
+    if (typeof touchState !== 'undefined') {
+      touchState.fire = false;
+      touchState.stickId = null;
+      touchState.lookId = null;
+      touchStickSet(0, 0);
+      const stick = document.getElementById('tStick');
+      const knob = document.getElementById('tKnob');
+      if (stick) { stick.classList.remove('active'); stick.style.left = ''; stick.style.top = ''; stick.style.bottom = ''; }
+      if (knob) knob.style.transform = '';
+    }
   }
   function enableMouseFallback() {
     if (mouseFallback) return;
@@ -12566,22 +12706,65 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     window.dispatchEvent(new KeyboardEvent('keyup', { code }));
   }
 
-  // ===== スマホ用タッチ操作（左スティック／右ドラッグ視点／ボタン群） =====
+  // ===== スマホ用タッチ操作（左側任意原点アナログスティック／右側ドラッグ視点／横型全画面／ボタン群） =====
   const touchKeys = {};
-  const touchState = { enabled: false, fire: false, stickId: null, lookId: null, lookX: 0, lookY: 0, menuShown: false };
-  function touchStickSet(dx, dy) { // dx,dy: -1..1（スティックの倒し量）
-    const T = 0.35;
-    touchKeys['KeyW'] = dy < -T;
-    touchKeys['KeyS'] = dy > T;
-    touchKeys['KeyA'] = dx < -T;
-    touchKeys['KeyD'] = dx > T;
-    touchKeys['ShiftLeft'] = Math.hypot(dx, dy) > 0.92; // 目一杯倒すとダッシュ
-    if (dx || dy) inputMode = 'pad';
+  const touchState = { enabled: false, fire: false, stickId: null, lookId: null, lookX: 0, lookY: 0, stickX: 0, stickY: 0, stickOriginX: 0, stickOriginY: 0, menuShown: false, fs: false };
+  function touchStickSet(dx, dy) { // dx,dy: -1..1（スティックの倒し量・連続アナログ）
+    const m = Math.hypot(dx, dy);
+    const DEAD = 0.08;
+    if (m <= DEAD) {
+      touchState.stickX = 0;
+      touchState.stickY = 0;
+      touchKeys['ShiftLeft'] = false;
+      return;
+    }
+    const clamped = Math.min(1, m);
+    const scaled = (clamped - DEAD) / (1 - DEAD);
+    touchState.stickX = (dx / m) * scaled;
+    touchState.stickY = (dy / m) * scaled;
+    touchKeys['ShiftLeft'] = m > 0.90; // 大きく倒すとダッシュ
+    inputMode = 'pad';
   }
   function touchLookMove(dx, dy) {
     player.yaw += dx * 0.0042;
     player.pitch = Math.max(-0.62, Math.min(0.62, player.pitch - dy * 0.0042));
     inputMode = 'pad'; // タッチ照準はドゥーム式オートエイムと併用
+  }
+  function toggleMobileFullscreen() {
+    const doc = document;
+    const el = doc.documentElement;
+    const fsEl = doc.fullscreenElement || doc.webkitFullscreenElement;
+    const btn = doc.getElementById('tFs');
+    const syncBtn = (active) => {
+      touchState.fs = active;
+      if (btn) { btn.classList.toggle('on', active); btn.textContent = active ? '解除' : '全画面'; }
+    };
+    if (fsEl || doc.body.classList.contains('mobile-fs')) {
+      doc.body.classList.remove('mobile-fs');
+      syncBtn(false);
+      try {
+        if (fsEl) {
+          const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+          if (exit) Promise.resolve(exit.call(doc)).catch(() => {});
+        }
+        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+      } catch (e) {}
+    } else {
+      doc.body.classList.add('mobile-fs');
+      syncBtn(true);
+      try {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) {
+          Promise.resolve(req.call(el)).then(() => {
+            try {
+              if (screen.orientation && screen.orientation.lock) {
+                Promise.resolve(screen.orientation.lock('landscape')).catch(() => {});
+              }
+            } catch (e) {}
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
   }
   function touchButton(name, down) {
     if (!down) {
@@ -12592,6 +12775,7 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     audio.init();
     if (name === 'fire') touchState.fire = true;
     else if (name === 'jump') touchKeys['Space'] = true;
+    else if (name === 'fs') toggleMobileFullscreen();
     else if (name === 'act') padPress((gameMode === 'TITLE' || gameMode === 'DEAD' || gameMode === 'VICTORY') ? 'Enter' : 'KeyE');
     else if (name === 'back') padPress('Escape');
     else if (name === 'vats') padPress('KeyV');
@@ -12615,7 +12799,18 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     const ui = document.getElementById('touchUI');
     if (ui) {
       const menu = gameMode !== 'PLAY';
-      if (menu !== touchState.menuShown) { touchState.menuShown = menu; ui.classList.toggle('menu', menu); }
+      if (menu !== touchState.menuShown) {
+        touchState.menuShown = menu;
+        ui.classList.toggle('menu', menu);
+        if (menu && touchState.stickId !== null) {
+          touchState.stickId = null;
+          touchStickSet(0, 0);
+          const stick = document.getElementById('tStick');
+          const knob = document.getElementById('tKnob');
+          if (stick) { stick.classList.remove('active'); stick.style.left = ''; stick.style.top = ''; stick.style.bottom = ''; }
+          if (knob) knob.style.transform = '';
+        }
+      }
     }
   }
   function initTouchUI() {
@@ -12624,12 +12819,68 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     if (!ui) return;
     touchState.enabled = true;
     ui.style.display = 'block';
+    const moveZone = document.getElementById('tMoveZone');
     const look = document.getElementById('tLook');
     const stick = document.getElementById('tStick');
     const knob = document.getElementById('tKnob');
+    const STICK_R = 54;
+    const KNOB_MAX = 36;
+
+    const resetStickVisual = () => {
+      touchState.stickId = null;
+      stick.classList.remove('active');
+      stick.style.left = '';
+      stick.style.top = '';
+      stick.style.bottom = '';
+      knob.style.transform = '';
+      touchStickSet(0, 0);
+    };
+    const updateStickFromTouch = (t) => {
+      let dx = (t.clientX - touchState.stickOriginX) / STICK_R;
+      let dy = (t.clientY - touchState.stickOriginY) / STICK_R;
+      const m = Math.hypot(dx, dy);
+      if (m > 1) { dx /= m; dy /= m; }
+      knob.style.transform = 'translate(' + (dx * KNOB_MAX) + 'px, ' + (dy * KNOB_MAX) + 'px)';
+      touchStickSet(dx, dy);
+    };
+
+    if (moveZone) {
+      moveZone.addEventListener('touchstart', (e) => {
+        e.preventDefault(); audio.init();
+        if (touchState.stickId !== null) return;
+        const t = e.changedTouches[0];
+        if (!t) return;
+        touchState.stickId = t.identifier;
+        touchState.stickOriginX = t.clientX;
+        touchState.stickOriginY = t.clientY;
+        const r = ui.getBoundingClientRect();
+        stick.style.left = (t.clientX - r.left - STICK_R) + 'px';
+        stick.style.top = (t.clientY - r.top - STICK_R) + 'px';
+        stick.style.bottom = 'auto';
+        stick.classList.add('active');
+        knob.style.transform = 'translate(0px, 0px)';
+        touchStickSet(0, 0);
+      }, { passive: false });
+      moveZone.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        for (const t of e.changedTouches) {
+          if (t.identifier === touchState.stickId) updateStickFromTouch(t);
+        }
+      }, { passive: false });
+      const endStick = (e) => {
+        for (const t of e.changedTouches) {
+          if (t.identifier === touchState.stickId) resetStickVisual();
+        }
+      };
+      moveZone.addEventListener('touchend', endStick);
+      moveZone.addEventListener('touchcancel', endStick);
+    }
+
     look.addEventListener('touchstart', (e) => {
       e.preventDefault(); audio.init();
+      if (touchState.lookId !== null) return;
       const t = e.changedTouches[0];
+      if (!t) return;
       touchState.lookId = t.identifier; touchState.lookX = t.clientX; touchState.lookY = t.clientY;
     }, { passive: false });
     look.addEventListener('touchmove', (e) => {
@@ -12642,33 +12893,32 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     const endLook = (e) => { for (const t of e.changedTouches) if (t.identifier === touchState.lookId) touchState.lookId = null; };
     look.addEventListener('touchend', endLook);
     look.addEventListener('touchcancel', endLook);
-    const stickMove = (t) => {
-      const r = stick.getBoundingClientRect();
-      let dx = (t.clientX - (r.left + r.width / 2)) / (r.width / 2);
-      let dy = (t.clientY - (r.top + r.height / 2)) / (r.height / 2);
-      const m = Math.hypot(dx, dy);
-      if (m > 1) { dx /= m; dy /= m; }
-      knob.style.transform = 'translate(' + (dx * 30) + 'px, ' + (dy * 30) + 'px)';
-      touchStickSet(dx, dy);
+
+    const onFsChange = () => {
+      const active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if (!active && touchState.fs) {
+        document.body.classList.remove('mobile-fs');
+        touchState.fs = false;
+        const btn = document.getElementById('tFs');
+        if (btn) { btn.classList.remove('on'); btn.textContent = '全画面'; }
+      }
     };
-    stick.addEventListener('touchstart', (e) => { e.preventDefault(); audio.init(); const t = e.changedTouches[0]; touchState.stickId = t.identifier; stickMove(t); }, { passive: false });
-    stick.addEventListener('touchmove', (e) => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === touchState.stickId) stickMove(t); }, { passive: false });
-    const endStick = (e) => { for (const t of e.changedTouches) if (t.identifier === touchState.stickId) { touchState.stickId = null; knob.style.transform = ''; touchStickSet(0, 0); } };
-    stick.addEventListener('touchend', endStick);
-    stick.addEventListener('touchcancel', endStick);
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+
     const bind = (id, name) => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); el.classList.add('on'); touchButton(name, true); }, { passive: false });
-      const off = (e) => { e.preventDefault(); el.classList.remove('on'); touchButton(name, false); };
+      el.addEventListener('touchstart', (e) => { e.preventDefault(); e.stopPropagation(); if (name !== 'fs') el.classList.add('on'); touchButton(name, true); }, { passive: false });
+      const off = (e) => { e.preventDefault(); if (name !== 'fs') el.classList.remove('on'); touchButton(name, false); };
       el.addEventListener('touchend', off);
       el.addEventListener('touchcancel', off);
     };
     bind('tFire', 'fire'); bind('tAct', 'act'); bind('tVats', 'vats'); bind('tJump', 'jump');
     bind('tPip', 'pip'); bind('tReload', 'reload'); bind('tWeapon', 'weapon'); bind('tBack', 'back');
     bind('tStone', 'stone');
-    bind('tSnap', 'snap');
-        bind('tUp', 'up'); bind('tDown', 'down'); bind('tLeft', 'left'); bind('tRight', 'right');
+    bind('tSnap', 'snap'); bind('tFs', 'fs');
+    bind('tUp', 'up'); bind('tDown', 'down'); bind('tLeft', 'left'); bind('tRight', 'right');
   }
   // タッチUIはスマホ/タブレット（主ポインタがタッチ）でのみ表示する。
   // タッチ対応PCなどで誤表示してマウス入力を奪わないよう、coarse pointer を条件にし、
