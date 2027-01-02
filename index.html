@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>FALLOUT FX2：荒廃の秋田 [v0.10.13] - SFC / SUPER FX 2</title>
+  <title>FALLOUT FX2：荒廃の秋田 [v0.10.14] - SFC / SUPER FX 2</title>
   <!-- SFCドットフォント (Mode 5 ハイレゾ文字レイヤー用) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -715,7 +715,7 @@
           <button id="snapDeleteAll" type="button">🗑 全部消す</button>
           <button id="snapBack" type="button">戻る</button>
         </div>
-        <div class="snapNote">書き出したJSONファイルは端末に保存されます。プレイ記録の保管や不具合報告時の添付にご利用ください。</div>
+        <div class="snapNote">書き出したJSONファイルを、このチャットで開発メモに送ってね。座標・向き・内部状態・スクショを見て直すよ。</div>
       </div>
     </div>
   </div>
@@ -731,7 +731,7 @@
 // 共通データ（全ゾーン共通のバランス・所持品・音楽など）。
 // ゾーン固有のデータ（地形・建物・敵・配置）は zone_*.js の GAME_ZONES 側にある。
 const GAME_DATA = {
-  VERSION: 'v0.10.13',
+  VERSION: 'v0.10.14',
   DEFAULT_ZONE: 'ueno', // プロローグ：荒廃した上野駅前（家族と会話→こまち移動→Zone 1 秋田駅）
   WEAPONS: [
     { name: '十ミリ拳銃',   dmg: 18, magSize: 12, rate: 0.28, apCost: 18, range: 36, pellets: 1, spread: 0.025, laser: false, maxDur: 28 },
@@ -5434,7 +5434,7 @@ GAME_ZONES.tsuchizaki = {
   start: { x: 0, z: -37, yaw: 0, pitch: 0 },
   portals: [
     { x: 0, z: -41.5, r: 2.2, toZone: 'akita_city', toX: -32, toZ: 157, toYaw: 3.14159, label: '秋田市街（Zone 1）' },
-    { x: -24, z: 28.3, r: 2.0, toZone: 'serion_tower', toX: 0, toZ: -24.5, toYaw: 0, label: 'ポートタワー内部へ' },
+    { x: -24, z: 28.3, r: 2.2, door: true, toZone: 'serion_tower', toX: 0, toZ: -24.5, toYaw: 0, label: 'ポートタワーに入る' },
     { x: 0, z: 43, r: 2.0, toZone: 'north_road', toX: 0, toZ: -38, toYaw: 0, label: '北の街道（Zone 3）', gateFlag: 'tsuchizaki_north_pass', gateDialogue: 'gate_ban' }
   ],
   npcs: [
@@ -5538,6 +5538,20 @@ GAME_ZONES.tsuchizaki = {
         // 足元のガラス温室アトリウム「セリオンリスタ」
         { op: 'box', x: [-28.0, -20.0], z: [29.5, 37.5], y: [{ t: [-24, 33], o: 0 }, { t: [-24, 33], o: 4.2 }], rgb: [128, 168, 192], collide: true, maxDist: 100 },
         { op: 'box', x: [-28.2, -19.8], z: [29.3, 37.7], y: [{ t: [-24, 33], o: 4.2 }, { t: [-24, 33], o: 4.8 }], rgb: [216, 222, 226], collide: false, maxDist: 100 },
+        // 南側メインエントランス（庇・柱・両開きドア・上部サイン看板）
+        { op: 'box', x: [-26.2, -21.8], z: [27.4, 29.6], y: [{ t: [-24, 28.5], o: 3.1 }, { t: [-24, 28.5], o: 3.55 }], rgb: [224, 228, 232], collide: false, maxDist: 90 },
+        { op: 'box', x: [-25.8, -22.2], z: [27.25, 27.55], y: [{ t: [-24, 28.5], o: 3.25 }, { t: [-24, 28.5], o: 3.95 }], rgb: [36, 52, 76], collide: false, maxDist: 90 },
+        { op: 'box', x: [-25.5, -22.5], z: [27.2, 27.45], y: [{ t: [-24, 28.5], o: 3.4 }, { t: [-24, 28.5], o: 3.8 }], rgb: [238, 190, 72], collide: false, maxDist: 90 },
+        { op: 'box', x: [-26.0, -25.6], z: [27.5, 27.9], y: [{ t: [-24, 28.5], o: 0 }, { t: [-24, 28.5], o: 3.1 }], rgb: [204, 210, 218], collide: false, maxDist: 90 },
+        { op: 'box', x: [-22.4, -22.0], z: [27.5, 27.9], y: [{ t: [-24, 28.5], o: 0 }, { t: [-24, 28.5], o: 3.1 }], rgb: [204, 210, 218], collide: false, maxDist: 90 },
+        // 銀のドア枠と両開きガラス鋼鉄ドア＋取っ手
+        { op: 'box', x: [-25.5, -22.5], z: [29.2, 29.55], y: [{ t: [-24, 29], o: 0 }, { t: [-24, 29], o: 2.95 }], rgb: [212, 218, 224], collide: false, maxDist: 90 },
+        { op: 'box', x: [-25.25, -24.08], z: [29.1, 29.45], y: [{ t: [-24, 29], o: 0.05 }, { t: [-24, 29], o: 2.75 }], rgb: [34, 48, 64], collide: false, maxDist: 90 },
+        { op: 'box', x: [-23.92, -22.75], z: [29.1, 29.45], y: [{ t: [-24, 29], o: 0.05 }, { t: [-24, 29], o: 2.75 }], rgb: [34, 48, 64], collide: false, maxDist: 90 },
+        { op: 'box', x: [-24.28, -24.14], z: [29.02, 29.18], y: [{ t: [-24, 29], o: 1.05 }, { t: [-24, 29], o: 1.55 }], rgb: [232, 206, 124], collide: false, maxDist: 80 },
+        { op: 'box', x: [-23.86, -23.72], z: [29.02, 29.18], y: [{ t: [-24, 29], o: 1.05 }, { t: [-24, 29], o: 1.55 }], rgb: [232, 206, 124], collide: false, maxDist: 80 },
+        // 入口足元のステップマット
+        { op: 'box', x: [-25.6, -22.4], z: [27.4, 29.5], y: [{ t: [-24, 28.5], o: -0.05 }, { t: [-24, 28.5], o: 0.08 }], rgb: [164, 72, 62], collide: false, maxDist: 80 },
         // 全面青銀ガラス張りのシャープな塔身＋白い水平フレーム帯
         { op: 'box', x: [-25.5, -22.5], z: [31.5, 34.5], y: [{ t: [-24, 33], o: 4.8 }, { t: [-24, 33], o: 23.0 }], rgb: [108, 154, 188], collide: true, maxDist: 110 },
         { op: 'box', x: [-25.7, -22.3], z: [31.3, 34.7], y: [{ t: [-24, 33], o: 10.5 }, { t: [-24, 33], o: 11.1 }], rgb: [224, 228, 232], collide: false, maxDist: 110 },
@@ -5599,8 +5613,8 @@ GAME_ZONES.serion_tower = {
   name: 'ポートタワー 1F（Zone 2B）',
   start: { x: 0, z: -24.5, yaw: 0, pitch: 0 },
   portals: [
-    { x: 0, z: -27.3, r: 1.3, toZone: 'tsuchizaki', toX: -24, toZ: 25.5, toYaw: 3.14159, label: 'ポートタワーの外へ' },
-    { x: 0, z: 13.5, r: 1.6, toZone: 'serion_f2', toX: 0, toZ: -24.5, toYaw: 0, label: '2Fへ上がる' }
+    { x: 0, z: -27.3, r: 1.8, door: true, toZone: 'tsuchizaki', toX: -24, toZ: 25.5, toYaw: 3.14159, label: 'ポートタワーの外へ' },
+    { x: 0, z: 13.5, r: 2.0, door: true, toZone: 'serion_f2', toX: 0, toZ: -24.5, toYaw: 0, label: '2Fへ上がる' }
   ],
   npcs: [],
   world: { min: -30, max: 30 },
@@ -5640,17 +5654,22 @@ GAME_ZONES.serion_tower = {
     {
       id: 'serion_walls', name: 'ポートタワー内部の壁',
       ops: [
-        // 外周（南壁は入口の隙間あり）
-        { op: 'box', x: [-16, -1.6], z: [-28.6, -27.4], y: [0, 5.5], rgb: [104, 100, 96], collide: true, maxDist: 60 },
-        { op: 'box', x: [1.6, 16], z: [-28.6, -27.4], y: [0, 5.5], rgb: [104, 100, 96], collide: true, maxDist: 60 },
+        // 外周（南壁は入口の扉）
+        { op: 'box', x: [-16, -1.8], z: [-28.6, -27.4], y: [0, 5.5], rgb: [104, 100, 96], collide: true, maxDist: 60 },
+        { op: 'box', x: [1.8, 16], z: [-28.6, -27.4], y: [0, 5.5], rgb: [104, 100, 96], collide: true, maxDist: 60 },
+        { op: 'box', x: [-1.8, 1.8], z: [-28.5, -27.6], y: [0, 3.0], rgb: [42, 54, 68], collide: true, maxDist: 60 },
+        { op: 'box', x: [-2.0, 2.0], z: [-28.4, -27.5], y: [3.0, 3.5], rgb: [214, 180, 88], collide: false, maxDist: 60 },
         { op: 'box', x: [-16, 16], z: [15.4, 16.6], y: [0, 5.5], rgb: [104, 100, 96], collide: true, maxDist: 60 },
+        // 北奥の2F階段口フレーム
+        { op: 'box', x: [-1.8, 1.8], z: [14.6, 15.4], y: [0, 3.2], rgb: [46, 56, 66], collide: false, maxDist: 60 },
+        { op: 'box', x: [-2.0, 2.0], z: [14.5, 15.4], y: [3.2, 3.7], rgb: [216, 182, 86], collide: false, maxDist: 60 },
         { op: 'box', x: [-16.6, -15.4], z: [-28, 16], y: [0, 5.5], rgb: [98, 94, 90], collide: true, maxDist: 60 },
         { op: 'box', x: [15.4, 16.6], z: [-28, 16], y: [0, 5.5], rgb: [98, 94, 90], collide: true, maxDist: 60 },
-        // 仕切り1（ホール⇔中層）：中央に扉口
-        { op: 'box', x: [-16, -1.2], z: [-12.6, -11.4], y: [0, 5.5], rgb: [110, 102, 94], collide: true, maxDist: 60 },
-        { op: 'box', x: [1.2, 16], z: [-12.6, -11.4], y: [0, 5.5], rgb: [110, 102, 94], collide: true, maxDist: 60 },
-        // 仕切り2（中層の縦壁）：南寄りに扉口
-        { op: 'box', x: [-0.6, 0.6], z: [-11.4, -3.4], y: [0, 5.5], rgb: [110, 102, 94], collide: true, maxDist: 60 },
+        // 仕切り1（ホール⇔中層）：中央に広い扉口（幅3.6m）
+        { op: 'box', x: [-16, -1.8], z: [-12.6, -11.4], y: [0, 5.5], rgb: [110, 102, 94], collide: true, maxDist: 60 },
+        { op: 'box', x: [1.8, 16], z: [-12.6, -11.4], y: [0, 5.5], rgb: [110, 102, 94], collide: true, maxDist: 60 },
+        // 仕切り2（中層の縦壁）：仕切り1の扉口から2.8m空けて配置し、南北両側に通行可能に
+        { op: 'box', x: [-0.6, 0.6], z: [-8.6, -3.4], y: [0, 5.5], rgb: [110, 102, 94], collide: true, maxDist: 60 },
         { op: 'box', x: [-0.6, 0.6], z: [-0.6, 1.4], y: [0, 5.5], rgb: [110, 102, 94], collide: true, maxDist: 60 },
         // 仕切り3（中層⇔最奥）：西寄りに扉口
         { op: 'box', x: [-6.8, 16], z: [1.4, 2.6], y: [0, 5.5], rgb: [110, 102, 94], collide: true, maxDist: 60 },
@@ -5679,8 +5698,8 @@ GAME_ZONES.serion_f2 = {
   name: 'ポートタワー 2F（Zone 2C）',
   start: { x: 0, z: -24.5, yaw: 0, pitch: 0 },
   portals: [
-    { x: 0, z: -27.3, r: 1.3, toZone: 'serion_tower', toX: 0, toZ: 10.5, toYaw: 3.14159, label: '1Fへ下りる' },
-    { x: 0, z: 13.5, r: 1.6, toZone: 'serion_f3', toX: 0, toZ: -24.5, toYaw: 0, label: '3Fへ上がる' }
+    { x: 0, z: -27.3, r: 1.8, door: true, toZone: 'serion_tower', toX: 0, toZ: 10.5, toYaw: 3.14159, label: '1Fへ下りる' },
+    { x: 0, z: 13.5, r: 2.0, door: true, toZone: 'serion_f3', toX: 0, toZ: -24.5, toYaw: 0, label: '3Fへ上がる' }
   ],
   npcs: [],
   world: { min: -30, max: 30 },
@@ -5722,21 +5741,24 @@ GAME_ZONES.serion_f2 = {
     {
       id: 'serion2_walls', name: 'ポートタワー2Fの壁',
       ops: [
-        // 外周（南壁は入口の隙間あり）
-        { op: 'box', x: [-16, -1.6], z: [-28.6, -27.4], y: [0, 5.5], rgb: [100, 96, 92], collide: true, maxDist: 60 },
-        { op: 'box', x: [1.6, 16], z: [-28.6, -27.4], y: [0, 5.5], rgb: [100, 96, 92], collide: true, maxDist: 60 },
+        // 外周（南壁は1F階段口）
+        { op: 'box', x: [-16, -1.8], z: [-28.6, -27.4], y: [0, 5.5], rgb: [100, 96, 92], collide: true, maxDist: 60 },
+        { op: 'box', x: [1.8, 16], z: [-28.6, -27.4], y: [0, 5.5], rgb: [100, 96, 92], collide: true, maxDist: 60 },
+        { op: 'box', x: [-1.8, 1.8], z: [-28.5, -27.6], y: [0, 3.0], rgb: [42, 54, 68], collide: true, maxDist: 60 },
+        { op: 'box', x: [-2.0, 2.0], z: [-28.4, -27.5], y: [3.0, 3.5], rgb: [214, 180, 88], collide: false, maxDist: 60 },
         { op: 'box', x: [-16, 16], z: [15.4, 16.6], y: [0, 5.5], rgb: [100, 96, 92], collide: true, maxDist: 60 },
+        { op: 'box', x: [-1.8, 1.8], z: [14.6, 15.4], y: [0, 3.2], rgb: [46, 56, 66], collide: false, maxDist: 60 },
+        { op: 'box', x: [-2.0, 2.0], z: [14.5, 15.4], y: [3.2, 3.7], rgb: [216, 182, 86], collide: false, maxDist: 60 },
         { op: 'box', x: [-16.6, -15.4], z: [-28, 16], y: [0, 5.5], rgb: [94, 90, 86], collide: true, maxDist: 60 },
         { op: 'box', x: [15.4, 16.6], z: [-28, 16], y: [0, 5.5], rgb: [94, 90, 86], collide: true, maxDist: 60 },
         // 仕切り1（ホール⇔中層）：西寄りに扉口
         { op: 'box', x: [-6.8, 16], z: [-12.6, -11.4], y: [0, 5.5], rgb: [106, 98, 90], collide: true, maxDist: 60 },
         { op: 'box', x: [-16, -9.2], z: [-12.6, -11.4], y: [0, 5.5], rgb: [106, 98, 90], collide: true, maxDist: 60 },
-        // 仕切り2（中層の縦壁）：中央に扉口
+        // 仕切り2（中層の縦壁）：北側に3.4mの広い通路を確保（仕切り3の扉口を塞がない）
         { op: 'box', x: [-0.6, 0.6], z: [-11.4, -2.0], y: [0, 5.5], rgb: [106, 98, 90], collide: true, maxDist: 60 },
-        { op: 'box', x: [-0.6, 0.6], z: [0.8, 1.4], y: [0, 5.5], rgb: [106, 98, 90], collide: true, maxDist: 60 },
-        // 仕切り3（中層⇔最奥）：中央に扉口
-        { op: 'box', x: [-16, -1.2], z: [1.4, 2.6], y: [0, 5.5], rgb: [106, 98, 90], collide: true, maxDist: 60 },
-        { op: 'box', x: [1.2, 16], z: [1.4, 2.6], y: [0, 5.5], rgb: [106, 98, 90], collide: true, maxDist: 60 },
+        // 仕切り3（中層⇔最奥）：中央に広い扉口（幅3.6m）
+        { op: 'box', x: [-16, -1.8], z: [1.4, 2.6], y: [0, 5.5], rgb: [106, 98, 90], collide: true, maxDist: 60 },
+        { op: 'box', x: [1.8, 16], z: [1.4, 2.6], y: [0, 5.5], rgb: [106, 98, 90], collide: true, maxDist: 60 },
         // 装飾の柱
         { op: 'box', x: [-8.4, -7.2], z: [-20.6, -19.4], y: [0, 5.5], rgb: [88, 84, 80], collide: true, maxDist: 60 },
         { op: 'box', x: [7.2, 8.4], z: [-20.6, -19.4], y: [0, 5.5], rgb: [88, 84, 80], collide: true, maxDist: 60 }
@@ -5760,8 +5782,8 @@ GAME_ZONES.serion_f3 = {
   name: 'ポートタワー 3F（Zone 2D）',
   start: { x: 0, z: -24.5, yaw: 0, pitch: 0 },
   portals: [
-    { x: 0, z: -27.3, r: 1.3, toZone: 'serion_f2', toX: 0, toZ: 10.5, toYaw: 3.14159, label: '2Fへ下りる' },
-    { x: 0, z: 13.5, r: 1.6, toZone: 'serion_f4', toX: 0, toZ: -24.5, toYaw: 0, label: '最上階へ上がる' }
+    { x: 0, z: -27.3, r: 1.8, door: true, toZone: 'serion_f2', toX: 0, toZ: 10.5, toYaw: 3.14159, label: '2Fへ下りる' },
+    { x: 0, z: 13.5, r: 2.0, door: true, toZone: 'serion_f4', toX: 0, toZ: -24.5, toYaw: 0, label: '最上階へ上がる' }
   ],
   npcs: [],
   world: { min: -30, max: 30 },
@@ -5834,7 +5856,7 @@ GAME_ZONES.serion_f4 = {
   name: 'ポートタワー 最上階（Zone 2E）',
   start: { x: 0, z: -24.5, yaw: 0, pitch: 0 },
   portals: [
-    { x: 0, z: -27.3, r: 1.3, toZone: 'serion_f3', toX: 0, toZ: 10.5, toYaw: 3.14159, label: '3Fへ下りる' }
+    { x: 0, z: -27.3, r: 1.8, door: true, toZone: 'serion_f3', toX: 0, toZ: 10.5, toYaw: 3.14159, label: '3Fへ下りる' }
   ],
   npcs: [
     { id: 'lord', name: '魚人ロード', x: 0, z: 4, sprite: 'fishman', dialogue: 'lord_fish',
@@ -5994,7 +6016,7 @@ GAME_ZONES.katagami = {
   start: { x: 0, z: -37, yaw: 0, pitch: 0 },
   portals: [
     { x: 0, z: -41.5, r: 2.2, toZone: 'north_road', toX: 0, toZ: 18.6, toYaw: 3.14159, label: '北の街道へ戻る' },
-    { x: 24, z: -6.8, r: 2.0, toZone: 'sky_f1', toX: 0, toZ: -24.5, toYaw: 0, label: '天王スカイタワーに入る' },
+    { x: 24, z: -6.8, r: 2.2, door: true, toZone: 'sky_f1', toX: 0, toZ: -24.5, toYaw: 0, label: '天王スカイタワーに入る' },
     { x: 10.5, z: 43, r: 2.2, toZone: 'ogata_shore', toX: 10.5, toZ: -38, toYaw: 0, label: '大潟村方面（Zone 4）', gateFlag: 'hachiro_pass', gateDialogue: 'hachiro_sign' },
     { x: -13, z: 43, r: 2.2, toZone: 'ogata_shore', toX: -13, toZ: -38, toYaw: 0, label: '大潟村方面（Zone 4）' }
   ],
@@ -6195,8 +6217,8 @@ GAME_ZONES.sky_f1 = {
   name: '天王スカイタワー 1F（Zone 3B）',
   start: { x: 0, z: -24.5, yaw: 0, pitch: 0 },
   portals: [
-    { x: 0, z: -27.3, r: 1.3, toZone: 'katagami', toX: 24, toZ: -3.6, toYaw: 3.14159, label: 'グリーンランドへ出る' },
-    { x: 0, z: 13.5, r: 1.6, toZone: 'sky_f2', toX: 0, toZ: -24.5, toYaw: 0, label: '2Fへ上がる' }
+    { x: 0, z: -27.3, r: 1.8, door: true, toZone: 'katagami', toX: 24, toZ: -3.6, toYaw: 3.14159, label: 'グリーンランドへ出る' },
+    { x: 0, z: 13.5, r: 2.0, door: true, toZone: 'sky_f2', toX: 0, toZ: -24.5, toYaw: 0, label: '2Fへ上がる' }
   ],
   npcs: [],
   world: { min: -30, max: 30 },
@@ -6286,8 +6308,8 @@ GAME_ZONES.sky_f2 = {
   name: '天王スカイタワー 2F（Zone 3C）',
   start: { x: 0, z: -24.5, yaw: 0, pitch: 0 },
   portals: [
-    { x: 0, z: -27.3, r: 1.3, toZone: 'sky_f1', toX: 0, toZ: 10.5, toYaw: 3.14159, label: '1Fへ下りる' },
-    { x: 0, z: 13.5, r: 1.6, toZone: 'sky_f3', toX: 0, toZ: -24.5, toYaw: 0, label: '3Fへ上がる' }
+    { x: 0, z: -27.3, r: 1.8, door: true, toZone: 'sky_f1', toX: 0, toZ: 10.5, toYaw: 3.14159, label: '1Fへ下りる' },
+    { x: 0, z: 13.5, r: 2.0, door: true, toZone: 'sky_f3', toX: 0, toZ: -24.5, toYaw: 0, label: '3Fへ上がる' }
   ],
   npcs: [
     { id: 'bear', name: '巨大シロクマ', x: 0, z: 6, sprite: 'bear', w: 1.9, h: 2.6, dialogue: 'bear_quiz', hostileType: 'bear', hostileHp: 230, hostileDmg: 18, hostileRange: 16, hostileSprite: 'bear' }
@@ -6361,7 +6383,7 @@ GAME_ZONES.sky_f3 = {
   name: '天王スカイタワー 3F 最上階（Zone 3D）',
   start: { x: 0, z: -24.5, yaw: 0, pitch: 0 },
   portals: [
-    { x: 0, z: -27.3, r: 1.3, toZone: 'sky_f2', toX: 0, toZ: 10.5, toYaw: 3.14159, label: '2Fへ下りる' }
+    { x: 0, z: -27.3, r: 1.8, door: true, toZone: 'sky_f2', toX: 0, toZ: 10.5, toYaw: 3.14159, label: '2Fへ下りる' }
   ],
   npcs: [
     { id: 'namahage', name: '巨大ナマハゲ', x: 0, z: 8, sprite: 'namahage', w: 1.6, h: 3.4, dialogue: 'namahage_gate', hostileType: 'namahage', hostileHp: 280, hostileDmg: 20, hostileRange: 16, hostileSprite: 'namahage', deathFlag: 'tegata_got', dropItem: 'グリーンランドの手形' }
@@ -6438,7 +6460,7 @@ GAME_ZONES.ogata_shore = {
     { x: 10.5, z: -41.5, r: 2.2, toZone: 'katagami', toX: 10.5, toZ: 40.2, toYaw: 3.14159, label: '橋を戻る（潟上へ）' },
     { x: -13, z: -41.5, r: 2.2, toZone: 'katagami', toX: -13, toZ: 40.2, toYaw: 3.14159, label: '浅瀬を戻る（潟上へ）' },
     // 北出口：カントリーエレベーター内部（Zone 5・最終章）への入口
-    { x: 0, z: 56.5, r: 2.4, toZone: 'country_elevator', toX: 0, toZ: -22, toYaw: 0, label: 'カントリーエレベーター内部（Zone 5）', gateFlag: 'ogata_elevator_open', gateDialogue: 'ogata_door_locked' }
+    { x: 0, z: 56.5, r: 2.6, door: true, toZone: 'country_elevator', toX: 0, toZ: -22, toYaw: 0, label: 'カントリーエレベーター内部（Zone 5）', gateFlag: 'ogata_elevator_open', gateDialogue: 'ogata_door_locked' }
   ],
   npcs: [
     { id: 'tadashi', name: '干拓の老人 タダシ', x: 5.5, z: -29, face: -1.57, sprite: 'npc_tadashi', dialogue: 'ogata_tadashi' },
@@ -6645,7 +6667,7 @@ GAME_ZONES.country_elevator = {
   name: 'カントリーエレベーター内部（Zone 5）',
   start: { x: 0, z: -22, yaw: 0, pitch: 0 },
   portals: [
-    { x: 0, z: -25.2, r: 2.0, toZone: 'ogata_shore', toX: 0, toZ: 52.5, toYaw: 3.14159, label: '大潟村（外）へ戻る' }
+    { x: 0, z: -25.2, r: 2.2, door: true, toZone: 'ogata_shore', toX: 0, toZ: 52.5, toYaw: 3.14159, label: '大潟村（外）へ戻る' }
   ],
   npcs: [
     {
@@ -9714,7 +9736,11 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
 
   function captureZoneState() {
     return {
-      enemies: enemies.map(e => ({ alive: e.alive, hp: e.hp, x: Math.round(e.x * 10) / 10, z: Math.round(e.z * 10) / 10 })),
+      enemies: enemies.map(e => ({
+        alive: e.alive, hp: e.hp,
+        x: Math.round(e.x * 10) / 10, z: Math.round(e.z * 10) / 10,
+        looted: !!e.looted, pickpocketed: !!e.pickpocketed
+      })),
       inter: interactables.map(i => i.used ? 1 : 0),
       locs: locations.map(l => l.discovered ? 1 : 0)
     };
@@ -9723,7 +9749,14 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
   function applyZoneState(zoneId) {
     const st = zoneStates[zoneId];
     if (!st) return;
-    if (st.enemies) st.enemies.forEach((se, i) => { const e = enemies[i]; if (e) { e.alive = se.alive; e.hp = se.hp; e.x = se.x; e.z = se.z; } });
+    if (st.enemies) st.enemies.forEach((se, i) => {
+      const e = enemies[i];
+      if (e) {
+        e.alive = se.alive; e.hp = se.hp; e.x = se.x; e.z = se.z;
+        e.looted = !!se.looted;
+        e.pickpocketed = !!se.pickpocketed;
+      }
+    });
     if (st.inter) st.inter.forEach((u, i) => { if (interactables[i]) interactables[i].used = !!u; });
     if (st.locs) st.locs.forEach((d, i) => { if (locations[i]) locations[i].discovered = !!d; });
   }
@@ -9933,22 +9966,42 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     return ok;
   }
 
-  // ポータル判定（ゾーンデータの portals が空なら何も起きない）
+  function enterPortal(p) {
+    // 関所・鍵付き扉：フラグが無ければ会話イベントを挟む
+    if (p.gateFlag && !gameFlags[p.gateFlag]) {
+      if (!p.door) {
+        const away = Math.atan2(player.x - p.x, player.z - p.z);
+        player.x = p.x + Math.sin(away) * (p.r + 0.7);
+        player.z = p.z + Math.cos(away) * (p.r + 0.7);
+      }
+      if (p.gateDialogue) startDialogue(p.gateDialogue);
+      return;
+    }
+    if (p.travelSeq) { startTravel(p); return; }
+    transitionToZone(p.toZone, p.toX, p.toZ, p.toYaw || 0, p.label, p.setFlag);
+  }
+
+  function findNearestDoorPortal() {
+    const z = GAME_ZONES[currentZoneId];
+    if (!z || !z.portals) return null;
+    let best = null, bestD = Infinity;
+    for (const p of z.portals) {
+      if (!p.door) continue;
+      const d = Math.hypot(player.x - p.x, player.z - p.z);
+      const maxD = Math.max((p.r || 1.8) + 0.8, 2.8);
+      if (d < maxD && d < bestD) { bestD = d; best = p; }
+    }
+    return best;
+  }
+
+  // ポータル判定（door: true の建物・階層出入口は [E] インタラクト式、屋外街道境界のみ自動遷移）
   function checkPortals() {
     const z = GAME_ZONES[currentZoneId];
     if (!z || !z.portals) return;
     for (const p of z.portals) {
+      if (p.door) continue;
       if (Math.hypot(player.x - p.x, player.z - p.z) < p.r) {
-        // 関所：フラグが無ければ会話イベントを挟んで押し戻す
-        if (p.gateFlag && !gameFlags[p.gateFlag]) {
-          const away = Math.atan2(player.x - p.x, player.z - p.z);
-          player.x = p.x + Math.sin(away) * (p.r + 0.7);
-          player.z = p.z + Math.cos(away) * (p.r + 0.7);
-          if (p.gateDialogue) startDialogue(p.gateDialogue);
-          return;
-        }
-        if (p.travelSeq) { startTravel(p); return; }
-        transitionToZone(p.toZone, p.toX, p.toZ, p.toYaw || 0, p.label, p.setFlag);
+        enterPortal(p);
         return;
       }
     }
@@ -10336,8 +10389,8 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       arrivalFlash.t += dt;
       if (arrivalFlash.t >= arrivalFlash.dur) arrivalFlash = null;
     }
-    // 右クリックHOLDズームのスムーズ補間（FOV_SCALEへ反映）
-    const targetZoom = (gameMode === 'PLAY' && zoomHeld) ? 1.85 : 1.0;
+    // 右クリックHOLD / パッドL2 ズームのスムーズ補間（FOV_SCALEへ反映）
+    const targetZoom = (gameMode === 'PLAY' && (zoomHeld || padZoom)) ? 1.85 : 1.0;
     zoomLevel += (targetZoom - zoomLevel) * Math.min(1, dt * 14);
     FOV_SCALE = BASE_FOV_SCALE * zoomLevel;
     // 徐々回復（HoT: 回復が遅いもどかしさ）
@@ -10404,7 +10457,7 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       player.pitch = Math.max(-0.62, Math.min(0.62, player.pitch + mouseEdgeY * dt * 1.15 * edgeSens));
     }
 
-    // WASD 移動 + タッチ左スティックの滑らかアナログ移動
+    // WASD 移動 + タッチ/パッド左スティックの滑らかアナログ移動
     let moveF = 0, moveR = 0;
     if (K('KeyW')) moveF += 1;
     if (K('KeyS')) moveF -= 1;
@@ -10413,6 +10466,10 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     if (touchState.stickX !== 0 || touchState.stickY !== 0) {
       moveF -= touchState.stickY;
       moveR += touchState.stickX;
+    }
+    if (padStick.x !== 0 || padStick.y !== 0) {
+      moveF -= padStick.y;
+      moveR += padStick.x;
     }
 
     const sprinting = (K('ShiftLeft') || K('ShiftRight')) && player.ap > 5;
@@ -10797,7 +10854,7 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       }
       if (bestE) aimPitch = Math.max(-0.62, Math.min(0.62, Math.atan2((bestE.y + bestE.h * 0.55) - oy, bestD)));
     }
-    const effSpread = zoomHeld ? w.spread * 0.45 : w.spread;
+    const effSpread = (zoomHeld || padZoom) ? w.spread * 0.45 : w.spread;
     for (let p = 0; p < w.pellets; p++) {
       const yaw = player.yaw + (Math.random() - 0.5) * effSpread;
       const pitch = aimPitch + (Math.random() - 0.5) * effSpread;
@@ -11773,7 +11830,11 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     const lootTgt = findNearestLootTarget();
     if (lootTgt) { lootEnemy(lootTgt); return; }
     const it = findNearestInteractable();
-    if (!it) return;
+    if (!it) {
+      const doorP = findNearestDoorPortal();
+      if (doorP) { enterPortal(doorP); }
+      return;
+    }
     it.used = true;
 
     if (it.type === 'terminal') {
@@ -12201,10 +12262,11 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
         }
       }
 
-      // インタラクト案内（NPC → 死体ルート/ステルススリ → 箱）
+      // インタラクト案内（NPC → 死体ルート/ステルススリ → 箱 → 建物・階層ドア）
       const npcNear = findNearestNpc();
       const lootNear = npcNear ? null : findNearestLootTarget();
       const it = (npcNear || lootNear) ? null : findNearestInteractable();
+      const doorNear = (npcNear || lootNear || it) ? null : findNearestDoorPortal();
       if (npcNear) {
         drawBg3Window(16, 134, 224, 22, { bg: '#081428' });
         const ntxt = `[E] ${npcNear.name}と話す`;
@@ -12217,6 +12279,10 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
         drawBg3Window(16, 134, 224, 22, { bg: '#081428' });
         const txt = `[E] ${it.label}`;
         drawBg3Text(txt, 128, 139, txt.length > 18 ? 10 : 11, '#f8e868', 'center');
+      } else if (doorNear) {
+        drawBg3Window(12, 134, 232, 22, { bg: '#081828', inner: '#68c8f8' });
+        const dtxt = `[E] ${doorNear.label}`;
+        drawBg3Text(dtxt, 128, 139, dtxt.length > 18 ? 9 : 11, '#88f0ff', 'center');
       }
     }
 
@@ -12602,7 +12668,7 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     drawMode5Window(24, 70, 464, 96, { bg: '#081228' });
     drawMode5Text(zt('mission1', '■ 任務：防空シェルター81号を出て、'), 40, 77, 11, '#f8f8f8');
     drawMode5Text(zt('mission2', '　北東山頂の「東京ラジオ中継局」を起動せよ！'), 40, 91, 11, '#f8d868');
-    drawMode5Text('■ 操作：WASD＋マウス / パッド(スーファミ配列・上下オートエイム)', 40, 108, 10, '#c8e0f8');
+    drawMode5Text('■ 操作：WASD＋マウス / パッド(標準FPS配列)', 40, 108, 10, '#c8e0f8');
     drawMode5Text('■ 右クリック(V)：V.A.T.S.　TAB：PIP-BOY地図', 40, 122, 10, '#c8e0f8');
     drawMode5Text(zt('spots1', '■ 名所：交番 / 銭湯富士の湯 / 踏切 / 商店街'), 40, 137, 10, '#88f898');
     drawMode5Text(zt('spots2', '　　　　崩落首都高(二層) / 千本鳥居 / 放射能桜'), 40, 151, 10, '#88f898');
@@ -13292,14 +13358,19 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
 
 
   // =========================================================================
-  // ゲームパッド（スーファミ配列を基本とする。キーボード/マウスと併用可）
-  //   十字↑↓: 前後移動 / 十字←→: 旋回 / L・R: 左右ストレイフ
-  //   Y: 攻撃（長押し連射） / B: 調べる・話す・決定 / A: V.A.T.S. / X: 武器切替
-  //   SELECT: PIP-BOY / START: リロード（タイトルでは開始）
-  //   上下の照準はDOOM式オートエイム（パッド使用時のみ自動補正）
-  //   現代パッドのおまけ: 右スティック旋回/視点、L2ジャンプ、R2ダッシュ
+  // ゲームパッド（標準FPS配列：Xbox / PlayStation / Steam Deck 標準準拠）
+  //   左スティック: 360°アナログ移動 / 右スティック: 視点操作
+  //   R2(RT): 攻撃（長押し連射） / L2(LT): ズーム照準
+  //   R1(RB): V.A.T.S. / L1(LB)・L3: ダッシュ
+  //   A(×): ジャンプ（メニューでは決定） / B(○): 回復（メニューでは戻る）
+  //   X(□): 調べる・開ける／近くに無ければリロード（タイトルでL相当）
+  //   Y(△): 武器切替（全所持武器を循環）
+  //   十字キー(PLAY時): ↑回復 / ↓小石 / ←リロード / →武器切替（メニュー時は移動）
+  //   START / SELECT: PIP-BOY（タイトルでは開始）
   // =========================================================================
   const padKeys = {};
+  const padStick = { x: 0, y: 0 };
+  let padZoom = false;
   let inputMode = 'kb';
   let padPrev = [];
   let padAnnounced = false;
@@ -13538,7 +13609,7 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
   // =========================================================================
   // スナップショット：座標・向き・内部状態＋スクショ＋コメントを保存する。
   // 開いている間は gameMode='SNAPSHOT' でゲーム時間が止まる（updateGameはPLAY以外で進行しない）。
-  // 保存先は localStorage。一覧からJSONに書き出し可能。
+  // 保存先は localStorage。一覧からJSONに書き出して開発メモへ送れる。
   // =========================================================================
   const SNAP_KEY = 'falloutfx2_snapshots_v1';
   const SNAP_MAX = 30;
@@ -13637,7 +13708,7 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     const okSave = snapStore(list);
     snapRefreshCount();
     if (okSave) {
-      document.getElementById('snapMsg').textContent = '保存しました（' + list.length + '件）。一覧から書き出し・コピーができます。';
+      document.getElementById('snapMsg').textContent = '保存したよ！（' + list.length + '件）一覧から書き出して開発メモに送ってね。';
       snapDraft = null;
       setTimeout(closeSnapshot, 1100);
     } else {
@@ -13678,8 +13749,8 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
       bCopy.type = 'button'; bCopy.textContent = '📋 コピー';
       bCopy.addEventListener('click', () => {
         const txt = `[FALLOUT FX2 ${GAME_DATA.VERSION || ''}] ${d.zoneName || d.zone || ''} (${d.player ? `${d.player.x}, ${d.player.z}` : ''})\nコメント: ${d.comment || '（なし）'}`;
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => { bCopy.textContent = '✓ コピー済'; setTimeout(() => { bCopy.textContent = '📋 コピー'; }, 1500); }).catch(() => window.prompt('以下をコピーしてください', txt));
-        else window.prompt('以下をコピーしてください', txt);
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => { bCopy.textContent = '✓ コピー済'; setTimeout(() => { bCopy.textContent = '📋 コピー'; }, 1500); }).catch(() => window.prompt('コピーしてチャットに貼ってください', txt));
+        else window.prompt('コピーしてチャットに貼ってください', txt);
       });
       const b2 = document.createElement('button');
       b2.type = 'button'; b2.textContent = '🗑 削除';
@@ -13711,76 +13782,129 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
 
   function pollGamepad(dt) {
     if (!navigator.getGamepads) return;
-    const gp = navigator.getGamepads()[0];
-    if (!gp) return;
-    const b = (i) => !!(gp.buttons[i] && gp.buttons[i].pressed);
+    const gps = navigator.getGamepads();
+    let gp = null;
+    for (let i = 0; i < gps.length; i++) { if (gps[i]) { gp = gps[i]; break; } }
+    if (!gp) { padStick.x = 0; padStick.y = 0; padZoom = false; return; }
+    const b = (i) => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.35));
     const ax = (i) => gp.axes[i] || 0;
-    const anyActive = gp.buttons.some(x => x.pressed) || Math.abs(ax(0)) > 0.4 || Math.abs(ax(1)) > 0.4;
+    const anyActive = gp.buttons.some(x => x && (x.pressed || x.value > 0.35))
+      || Math.abs(ax(0)) > 0.25 || Math.abs(ax(1)) > 0.25
+      || Math.abs(ax(2)) > 0.25 || Math.abs(ax(3)) > 0.25;
     if (anyActive) {
       inputMode = 'pad';
-      if (!padAnnounced) { padAnnounced = true; showToast('ゲームパッド接続：スーファミ配列（上下はオートエイム）', 2.6); }
-    }
-    const edge = (i) => b(i) && !padPrev[i];
-
-    // 押しっぱなし系（移動・旋回）は padKeys へ
-    const inPlay = gameMode === 'PLAY';
-    padKeys['KeyW'] = inPlay && (b(12) || ax(1) < -0.4);
-    padKeys['KeyS'] = inPlay && (b(13) || ax(1) > 0.4);
-    padKeys['ArrowLeft'] = inPlay && b(14);
-    padKeys['ArrowRight'] = inPlay && b(15);
-    padKeys['KeyA'] = inPlay && (b(4) || ax(0) < -0.4);
-    padKeys['KeyD'] = inPlay && (b(5) || ax(0) > 0.4);
-    padKeys['Space'] = inPlay && b(6);
-    padKeys['ShiftLeft'] = inPlay && b(7);
-    // 右スティック（現代パッドのみ）
-    if (inPlay && inputMode === 'pad') {
-      if (Math.abs(ax(2)) > 0.22) player.yaw += ax(2) * dt * 2.4;
-      if (Math.abs(ax(3)) > 0.22) player.pitch = Math.max(-0.62, Math.min(0.62, player.pitch - ax(3) * dt * 1.6));
-    }
-    // Y長押しで連射（PLAY中）
-    if (inPlay && b(2) && player.fireCooldown <= 0) fireWeapon();
-
-    // 押した瞬間系（既存のキーボード処理へ合流させる）
-    if (edge(2) && (gameMode === 'TITLE' || gameMode === 'VICTORY' || gameMode === 'DEAD') && saveInfo) padPress('KeyL'); // Y: つづきから
-    if (edge(0)) { // B: 調べる/決定
-      if (gameMode === 'TITLE' || gameMode === 'VICTORY' || gameMode === 'DEAD') padPress('Enter');
-      else padPress('KeyE');
-    }
-    if (edge(1)) { // A: V.A.T.S. / 閉じる・終了
-      if (gameMode === 'PLAY' || gameMode === 'VATS') padPress('KeyV');
-      else if (gameMode === 'DIALOGUE') padPress('Escape');
-      else if (gameMode === 'PIPBOY') padPress('Tab');
-      else if (gameMode === 'SHOP') padPress('Escape');
-    }
-    if (edge(3) && gameMode === 'PLAY') { // X: 次の所持武器へ
-      for (let k = 1; k <= 4; k++) {
-        const n = (player.weaponIdx + k) % 4;
-        if (player.owned[n]) { padPress('Digit' + (n + 1)); break; }
+      if (!padAnnounced) {
+        padAnnounced = true;
+        showToast('パッド接続：標準FPS配列（L移動/R視点/R2射撃/L2照準/R1 VATS/X調べる・装填）', 3.4);
       }
     }
-    if (edge(7) && gameMode === 'PLAY') tryThrowPebble(); // R2タップ: 小石を投げる（押しっぱなしはダッシュ継続）
-    if (edge(8)) { // SELECT: PIP-BOY
-      if (gameMode === 'PLAY' || gameMode === 'PIPBOY') padPress('Tab');
+    const edge = (i) => b(i) && !padPrev[i];
+    const inPlay = gameMode === 'PLAY';
+
+    // 左スティック：滑らか360°アナログ移動（デッドゾーン 0.15）
+    if (inPlay) {
+      const lx = ax(0), ly = ax(1);
+      const lm = Math.hypot(lx, ly);
+      const LDEAD = 0.15;
+      if (lm > LDEAD) {
+        const s = Math.min(1, (lm - LDEAD) / (1 - LDEAD));
+        padStick.x = (lx / lm) * s;
+        padStick.y = (ly / lm) * s;
+      } else {
+        padStick.x = 0;
+        padStick.y = 0;
+      }
+    } else {
+      padStick.x = 0;
+      padStick.y = 0;
     }
-    if (edge(9)) { // START: リロード / 開始
-      if (gameMode === 'TITLE' || gameMode === 'VICTORY' || gameMode === 'DEAD') padPress('Enter');
-      else if (gameMode === 'PLAY') padPress('KeyR');
+
+    // 押しっぱなし系（標準FPS：Aジャンプ / L1・L3ダッシュ / L2ズーム / R2射撃）
+    padKeys['KeyW'] = false;
+    padKeys['KeyS'] = false;
+    padKeys['KeyA'] = false;
+    padKeys['KeyD'] = false;
+    padKeys['ArrowLeft'] = false;
+    padKeys['ArrowRight'] = false;
+    padKeys['Space'] = inPlay && b(0);
+    padKeys['ShiftLeft'] = inPlay && (b(4) || b(10));
+    padZoom = inPlay && b(6);
+
+    // 右スティック：滑らか視点操作（ズーム時は感度自動低減）
+    if (inPlay && inputMode === 'pad') {
+      const rx = ax(2), ry = ax(3);
+      const rm = Math.hypot(rx, ry);
+      const RDEAD = 0.16;
+      if (rm > RDEAD) {
+        const rs = Math.min(1, (rm - RDEAD) / (1 - RDEAD));
+        const curved = rs * (0.45 + 0.55 * rs);
+        const sens = 1 / zoomLevel;
+        player.yaw += (rx / rm) * curved * dt * 2.7 * sens;
+        player.pitch = Math.max(-0.62, Math.min(0.62, player.pitch - (ry / rm) * curved * dt * 1.75 * sens));
+      }
+    }
+
+    // R2(RT)長押しで射撃・攻撃（PLAY中）
+    if (inPlay && b(7) && player.fireCooldown <= 0) fireWeapon();
+
+    // A(×): メニュー・会話・VATS・タイトルでは決定（PLAY中はジャンプ）
+    if (edge(0) && !inPlay) {
+      if (gameMode === 'TITLE' || gameMode === 'VICTORY' || gameMode === 'DEAD' || gameMode === 'TRAVEL' || gameMode === 'ROULETTE') padPress('Enter');
+      else padPress('KeyE');
+    }
+
+    // X(□): 調べる・話す・ドア開け／近くに無ければリロード（タイトル等でセーブがあればつづきから）
+    if (edge(2)) {
+      if ((gameMode === 'TITLE' || gameMode === 'VICTORY' || gameMode === 'DEAD') && saveInfo) {
+        padPress('KeyL');
+      } else if (inPlay) {
+        const hasTarget = !!(findNearestNpc() || findNearestLootTarget() || findNearestInteractable() || findNearestDoorPortal());
+        padPress(hasTarget ? 'KeyE' : 'KeyR');
+      }
+    }
+
+    // Y(△): 武器切替（全所持武器を循環）
+    if (edge(3) && inPlay) padPress('KeyQ');
+
+    // B(○): PLAY中は回復 / メニュー・VATS・会話・ショップでは戻る・閉じる
+    if (edge(1)) {
+      if (inPlay) padPress('KeyH');
+      else if (gameMode === 'VATS') padPress('KeyV');
       else if (gameMode === 'PIPBOY') padPress('Tab');
+      else if (gameMode === 'DIALOGUE' || gameMode === 'SHOP') padPress('Escape');
     }
-    if (gameMode === 'SHOP') { // L/R: 買う・売る切替
+
+    // R1(RB): V.A.T.S. 切替（PLAY / VATS）
+    if (edge(5) && (inPlay || gameMode === 'VATS')) padPress('KeyV');
+
+    // START / SELECT: PIP-BOY（タイトル等では開始）
+    if (edge(8) || edge(9)) {
+      if (gameMode === 'TITLE' || gameMode === 'VICTORY' || gameMode === 'DEAD') padPress('Enter');
+      else if (inPlay || gameMode === 'PIPBOY') padPress('Tab');
+    }
+
+    // ショップ / PIP-BOY：L1・R1 でタブ / 売買切替
+    if (gameMode === 'SHOP') {
       if (edge(4) || edge(5)) padPress('ArrowRight');
     }
-    if (gameMode === 'PIPBOY') { // L/R: タブ切替
+    if (gameMode === 'PIPBOY') {
       if (edge(4)) padPress('Digit' + (((pipboy.tab + 3) % 4) + 1));
       if (edge(5)) padPress('Digit' + (((pipboy.tab + 1) % 4) + 1));
     }
+
+    // 十字キー：メニュー中はカーソル移動、PLAY中はショートカット（↑回復 / ↓小石 / ←装填 / →武器）
     if (gameMode === 'DIALOGUE' || gameMode === 'PIPBOY' || gameMode === 'VATS' || gameMode === 'SHOP') {
       if (edge(12)) padPress('ArrowUp');
       if (edge(13)) padPress('ArrowDown');
       if (edge(14)) padPress('ArrowLeft');
       if (edge(15)) padPress('ArrowRight');
+    } else if (inPlay) {
+      if (edge(12)) padPress('KeyH');
+      if (edge(13)) tryThrowPebble();
+      if (edge(14)) padPress('KeyR');
+      if (edge(15)) padPress('KeyQ');
     }
-    padPrev = gp.buttons.map(x => x.pressed);
+    padPrev = gp.buttons.map(x => !!(x && (x.pressed || x.value > 0.35)));
   }
 
   function mainLoop(now) {
