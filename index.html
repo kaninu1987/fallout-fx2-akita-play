@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>FALLOUT FX2：荒廃の秋田 [v0.10.14] - SFC / SUPER FX 2</title>
+  <title>FALLOUT FX2：荒廃の秋田 [v0.10.15] - SFC / SUPER FX 2</title>
   <!-- SFCドットフォント (Mode 5 ハイレゾ文字レイヤー用) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -731,7 +731,7 @@
 // 共通データ（全ゾーン共通のバランス・所持品・音楽など）。
 // ゾーン固有のデータ（地形・建物・敵・配置）は zone_*.js の GAME_ZONES 側にある。
 const GAME_DATA = {
-  VERSION: 'v0.10.14',
+  VERSION: 'v0.10.15',
   DEFAULT_ZONE: 'ueno', // プロローグ：荒廃した上野駅前（家族と会話→こまち移動→Zone 1 秋田駅）
   WEAPONS: [
     { name: '十ミリ拳銃',   dmg: 18, magSize: 12, rate: 0.28, apCost: 18, range: 36, pellets: 1, spread: 0.025, laser: false, maxDur: 28 },
@@ -5612,6 +5612,7 @@ GAME_ZONES.serion_tower = {
   id: 'serion_tower',
   name: 'ポートタワー 1F（Zone 2B）',
   start: { x: 0, z: -24.5, yaw: 0, pitch: 0 },
+  randomDungeon: { cols: 3, rows: 5, loopRate: 0.30, doorWallRate: 0.48, wallRgb: [104, 100, 96], innerRgb: [112, 104, 96], coverRgb: [86, 72, 56], coverCount: 4 },
   portals: [
     { x: 0, z: -27.3, r: 1.8, door: true, toZone: 'tsuchizaki', toX: -24, toZ: 25.5, toYaw: 3.14159, label: 'ポートタワーの外へ' },
     { x: 0, z: 13.5, r: 2.0, door: true, toZone: 'serion_f2', toX: 0, toZ: -24.5, toYaw: 0, label: '2Fへ上がる' }
@@ -5697,6 +5698,7 @@ GAME_ZONES.serion_f2 = {
   id: 'serion_f2',
   name: 'ポートタワー 2F（Zone 2C）',
   start: { x: 0, z: -24.5, yaw: 0, pitch: 0 },
+  randomDungeon: { cols: 3, rows: 5, loopRate: 0.28, doorWallRate: 0.55, wallRgb: [100, 96, 92], innerRgb: [106, 98, 90], coverRgb: [84, 76, 68], coverCount: 5 },
   portals: [
     { x: 0, z: -27.3, r: 1.8, door: true, toZone: 'serion_tower', toX: 0, toZ: 10.5, toYaw: 3.14159, label: '1Fへ下りる' },
     { x: 0, z: 13.5, r: 2.0, door: true, toZone: 'serion_f3', toX: 0, toZ: -24.5, toYaw: 0, label: '3Fへ上がる' }
@@ -5781,6 +5783,7 @@ GAME_ZONES.serion_f3 = {
   id: 'serion_f3',
   name: 'ポートタワー 3F（Zone 2D）',
   start: { x: 0, z: -24.5, yaw: 0, pitch: 0 },
+  randomDungeon: { cols: 3, rows: 4, loopRate: 0.55, doorWallRate: 0.30, wallRgb: [96, 92, 88], innerRgb: [102, 96, 90], coverRgb: [80, 66, 50], coverCount: 5 },
   portals: [
     { x: 0, z: -27.3, r: 1.8, door: true, toZone: 'serion_f2', toX: 0, toZ: 10.5, toYaw: 3.14159, label: '2Fへ下りる' },
     { x: 0, z: 13.5, r: 2.0, door: true, toZone: 'serion_f4', toX: 0, toZ: -24.5, toYaw: 0, label: '最上階へ上がる' }
@@ -9730,12 +9733,197 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
   // =========================================================================
   const SAVE_KEY = 'falloutfx2_save_v1';
   let zoneStates = {};
+  let currentDungeonSeeds = {};
   let totalPlaySec = 0;
   let saveInfo = null;
   const SAVE_OK = (() => { try { localStorage.setItem('__fx2t', '1'); localStorage.removeItem('__fx2t'); return true; } catch (e) { return false; } })();
 
+  // 乱数生成器（シード固定でセーブ/ロード復元可・再入場時は新シード）
+  function makeSeededRng(seed) {
+    let a = (seed >>> 0) || 1;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ランダムダンジョン階層生成（全域木＋ループ＋3.6m幅ドア口で100%到達保証）
+  function generateRandomDungeonFloor(z, seed) {
+    const cfg = z.randomDungeon;
+    const rng = makeSeededRng(seed);
+    const cols = cfg.cols || 3;
+    const rows = cfg.rows || 5;
+    const MIN_X = -15.6, MAX_X = 15.6;
+    const MIN_Z = -27.4, MAX_Z = 15.1;
+    const cellW = (MAX_X - MIN_X) / cols;
+    const cellD = (MAX_Z - MIN_Z) / rows;
+    const DOOR_HALF = 1.8; // 通路幅 3.6m（プレイヤー直径 0.9m の4倍）
+    const WALL_HALF = 0.5;
+    const wallRgb = cfg.wallRgb || [104, 100, 96];
+    const sideRgb = wallRgb.map(v => Math.max(20, v - 6));
+    const innerRgb = cfg.innerRgb || [110, 102, 94];
+    const coverRgb = cfg.coverRgb || [84, 70, 54];
+    const midCol = cols >> 1;
+
+    // 1. ランダムDFS全域木で全部屋を必ず連結
+    const vis = Array.from({ length: rows }, () => Array(cols).fill(false));
+    const openH = Array.from({ length: rows - 1 }, () => Array(cols).fill(false)); // (r,c)⇔(r+1,c)
+    const openV = Array.from({ length: rows }, () => Array(cols - 1).fill(false)); // (r,c)⇔(r,c+1)
+    const stack = [[0, midCol]];
+    vis[0][midCol] = true;
+    while (stack.length) {
+      const [r, c] = stack[stack.length - 1];
+      const nbrs = [];
+      if (r > 0 && !vis[r - 1][c]) nbrs.push([r - 1, c, 'S']);
+      if (r < rows - 1 && !vis[r + 1][c]) nbrs.push([r + 1, c, 'N']);
+      if (c > 0 && !vis[r][c - 1]) nbrs.push([r, c - 1, 'W']);
+      if (c < cols - 1 && !vis[r][c + 1]) nbrs.push([r, c + 1, 'E']);
+      if (!nbrs.length) { stack.pop(); continue; }
+      const pick = nbrs[Math.floor(rng() * nbrs.length)];
+      const [nr, nc, dir] = pick;
+      if (dir === 'N') openH[r][c] = true;
+      else if (dir === 'S') openH[nr][nc] = true;
+      else if (dir === 'E') openV[r][c] = true;
+      else if (dir === 'W') openV[r][nc] = true;
+      vis[nr][nc] = true;
+      stack.push([nr, nc]);
+    }
+
+    // 2. ループ通路を追加して周回・迂回ルートを作る
+    const loopRate = cfg.loopRate != null ? cfg.loopRate : 0.30;
+    for (let r = 0; r < rows - 1; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (!openH[r][c] && rng() < loopRate) openH[r][c] = true;
+      }
+    }
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols - 1; c++) {
+        if (!openV[r][c] && rng() < loopRate) openV[r][c] = true;
+      }
+    }
+
+    // 3. 外周壁＋入口・階段フレーム
+    const ops = [
+      { op: 'box', x: [-16.6, -1.8], z: [-28.6, -27.4], y: [0, 5.5], rgb: wallRgb, collide: true, maxDist: 60 },
+      { op: 'box', x: [1.8, 16.6], z: [-28.6, -27.4], y: [0, 5.5], rgb: wallRgb, collide: true, maxDist: 60 },
+      { op: 'box', x: [-1.8, 1.8], z: [-28.5, -27.6], y: [0, 3.0], rgb: [42, 54, 68], collide: true, maxDist: 60 },
+      { op: 'box', x: [-2.0, 2.0], z: [-28.4, -27.5], y: [3.0, 3.5], rgb: [214, 180, 88], collide: false, maxDist: 60 },
+      { op: 'box', x: [-16.6, 16.6], z: [15.1, 16.3], y: [0, 5.5], rgb: wallRgb, collide: true, maxDist: 60 },
+      { op: 'box', x: [-1.8, 1.8], z: [14.3, 15.1], y: [0, 3.2], rgb: [46, 56, 66], collide: false, maxDist: 60 },
+      { op: 'box', x: [-2.0, 2.0], z: [14.2, 15.1], y: [3.2, 3.7], rgb: [216, 182, 86], collide: false, maxDist: 60 },
+      { op: 'box', x: [-16.6, -15.6], z: [-28.6, 16.3], y: [0, 5.5], rgb: sideRgb, collide: true, maxDist: 60 },
+      { op: 'box', x: [15.6, 16.6], z: [-28.6, 16.3], y: [0, 5.5], rgb: sideRgb, collide: true, maxDist: 60 }
+    ];
+
+    // 4. 内部仕切り壁（閉じた辺＝完全壁、開いた辺＝一定確率で幅3.6m扉口付き壁）
+    const doorWallRate = cfg.doorWallRate != null ? cfg.doorWallRate : 0.45;
+    for (let r = 0; r < rows - 1; r++) {
+      const ez = MIN_Z + (r + 1) * cellD;
+      for (let c = 0; c < cols; c++) {
+        const x0 = MIN_X + c * cellW;
+        const x1 = x0 + cellW;
+        const mx = (x0 + x1) * 0.5;
+        if (!openH[r][c]) {
+          ops.push({ op: 'box', x: [x0 - WALL_HALF, x1 + WALL_HALF], z: [ez - WALL_HALF, ez + WALL_HALF], y: [0, 5.5], rgb: innerRgb, collide: true, maxDist: 60 });
+        } else if (rng() < doorWallRate) {
+          ops.push({ op: 'box', x: [x0 - WALL_HALF, mx - DOOR_HALF], z: [ez - WALL_HALF, ez + WALL_HALF], y: [0, 5.5], rgb: innerRgb, collide: true, maxDist: 60 });
+          ops.push({ op: 'box', x: [mx + DOOR_HALF, x1 + WALL_HALF], z: [ez - WALL_HALF, ez + WALL_HALF], y: [0, 5.5], rgb: innerRgb, collide: true, maxDist: 60 });
+        }
+      }
+    }
+    for (let r = 0; r < rows; r++) {
+      const z0 = MIN_Z + r * cellD;
+      const z1 = z0 + cellD;
+      const mz = (z0 + z1) * 0.5;
+      for (let c = 0; c < cols - 1; c++) {
+        const ex = MIN_X + (c + 1) * cellW;
+        if (!openV[r][c]) {
+          ops.push({ op: 'box', x: [ex - WALL_HALF, ex + WALL_HALF], z: [z0 - WALL_HALF, z1 + WALL_HALF], y: [0, 5.5], rgb: innerRgb, collide: true, maxDist: 60 });
+        } else if (rng() < doorWallRate) {
+          ops.push({ op: 'box', x: [ex - WALL_HALF, ex + WALL_HALF], z: [z0 - WALL_HALF, mz - DOOR_HALF], y: [0, 5.5], rgb: innerRgb, collide: true, maxDist: 60 });
+          ops.push({ op: 'box', x: [ex - WALL_HALF, ex + WALL_HALF], z: [mz + DOOR_HALF, z1 + WALL_HALF], y: [0, 5.5], rgb: innerRgb, collide: true, maxDist: 60 });
+        }
+      }
+    }
+
+    // 5. 部屋内の柱・遮蔽物（部屋中央の十字動線を避けて隅に配置するため絶対に通行を塞がない）
+    const roomCenter = (r, c) => [MIN_X + (c + 0.5) * cellW, MIN_Z + (r + 0.5) * cellD];
+    const nonEntryRooms = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (r === 0 && c === midCol) continue;
+        nonEntryRooms.push([r, c]);
+      }
+    }
+    // シャッフル
+    const shuffle = (arr) => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+      }
+      return a;
+    };
+    const coverRooms = shuffle(nonEntryRooms.filter(([r, c]) => !(r === rows - 1 && c === midCol)));
+    const coverUsed = new Map();
+    const coverMax = Math.min(cfg.coverCount || 4, coverRooms.length);
+    for (let i = 0; i < coverMax; i++) {
+      const [r, c] = coverRooms[i];
+      const [cx, cz] = roomCenter(r, c);
+      const sx = rng() < 0.5 ? -1 : 1;
+      const sz = rng() < 0.5 ? -1 : 1;
+      const px = cx + sx * (cellW * 0.27);
+      const pz = cz + sz * (cellD * 0.25);
+      coverUsed.set(`${r},${c}`, [sx, sz]);
+      if (rng() < 0.5) {
+        // 構造柱
+        ops.push({ op: 'box', x: [px - 0.55, px + 0.55], z: [pz - 0.55, pz + 0.55], y: [0, 5.5], rgb: sideRgb, collide: true, maxDist: 60 });
+      } else {
+        // 倒れた棚・低遮蔽物（撃ち合い用）
+        ops.push({ op: 'box', x: [px - 1.1, px + 1.1], z: [pz - 0.4, pz + 0.4], y: [0, 1.1], rgb: coverRgb, collide: true, maxDist: 60 });
+      }
+    }
+
+    // 6. 備品箱（非入口部屋にランダム配置）
+    const crateRooms = shuffle(nonEntryRooms);
+    const interactablesOut = (z.interactables || []).map((it, idx) => {
+      const [r, c] = crateRooms[idx % crateRooms.length];
+      const [cx, cz] = roomCenter(r, c);
+      const used = coverUsed.get(`${r},${c}`);
+      const sx = used ? -used[0] : (rng() < 0.5 ? -1 : 1);
+      const sz = used ? -used[1] : (rng() < 0.5 ? -1 : 1);
+      return {
+        ...it,
+        x: Math.round((cx + sx * 2.1) * 10) / 10,
+        z: Math.round((cz + sz * 1.7) * 10) / 10
+      };
+    });
+
+    // 7. 敵配置（入口部屋を避け、各部屋の中央付近に安全配置）
+    const enemyRooms = shuffle(nonEntryRooms.filter(([r]) => r >= 1 || rows <= 2));
+    const enemySpawnsOut = (z.enemySpawns || []).map((sp, idx) => {
+      const [r, c] = enemyRooms[idx % enemyRooms.length];
+      const [cx, cz] = roomCenter(r, c);
+      const jx = (rng() - 0.5) * 2.2;
+      const jz = (rng() - 0.5) * 1.8;
+      const copy = sp.slice();
+      copy[2] = Math.round((cx + jx) * 10) / 10;
+      copy[3] = Math.round((cz + jz) * 10) / 10;
+      return copy;
+    });
+
+    return {
+      buildings: [{ id: `${z.id}_rand_walls`, name: `${z.name}の壁`, ops }],
+      enemySpawns: enemySpawnsOut,
+      interactables: interactablesOut
+    };
+  }
+
   function captureZoneState() {
     return {
+      seed: currentDungeonSeeds[currentZoneId] || null,
       enemies: enemies.map(e => ({
         alive: e.alive, hp: e.hp,
         x: Math.round(e.x * 10) / 10, z: Math.round(e.z * 10) / 10,
@@ -9749,10 +9937,13 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
   function applyZoneState(zoneId) {
     const st = zoneStates[zoneId];
     if (!st) return;
+    const isRandChanged = !!(GAME_ZONES[zoneId] && GAME_ZONES[zoneId].randomDungeon && st.seed !== currentDungeonSeeds[zoneId]);
     if (st.enemies) st.enemies.forEach((se, i) => {
       const e = enemies[i];
       if (e) {
-        e.alive = se.alive; e.hp = se.hp; e.x = se.x; e.z = se.z;
+        e.alive = se.alive; e.hp = se.hp;
+        // ランダムダンジョン再生成時は壁埋まり防止のため新しい安全座標を維持
+        if (!isRandChanged) { e.x = se.x; e.z = se.z; }
         e.looted = !!se.looted;
         e.pickpocketed = !!se.pickpocketed;
       }
@@ -9788,6 +9979,7 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
         },
         flags: { ...gameFlags },
         tips: { u: { ...tipsState.u }, r: { ...tipsState.r } },
+        dungeonSeeds: { ...currentDungeonSeeds },
         zoneStates
       };
       localStorage.setItem(SAVE_KEY, JSON.stringify(d));
@@ -9806,7 +9998,9 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     try { d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { /* ignore */ }
     if (!d || !GAME_ZONES[d.zoneId] || !d.player) { showToast('セーブデータが無い！', 1.6); return false; }
     zoneStates = d.zoneStates || {};
-    if (!loadZone(d.zoneId)) return false;
+    currentDungeonSeeds = d.dungeonSeeds ? { ...d.dungeonSeeds } : {};
+    const savedSeed = currentDungeonSeeds[d.zoneId] || (zoneStates[d.zoneId] && zoneStates[d.zoneId].seed) || null;
+    if (!loadZone(d.zoneId, savedSeed)) return false;
     resetGame();
     const sp = d.player;
     player.x = sp.x; player.z = sp.z; player.yaw = sp.yaw || 0; player.pitch = sp.pitch || 0;
@@ -9834,10 +10028,23 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
   // ゾーン別テキスト（無ければ東京＝原典の文言にフォールバック）
   function zt(key, fallback) { const t = GAME_DATA.TEXTS; return (t && t[key]) || fallback; }
 
-  function loadZone(zoneId) {
+  function loadZone(zoneId, explicitSeed) {
     const z = GAME_ZONES[zoneId];
     if (!z) return false;
     currentZoneId = zoneId;
+    let bldgs = z.buildings;
+    let spawns = z.enemySpawns;
+    let inters = z.interactables;
+    if (z.randomDungeon) {
+      const seed = (explicitSeed != null)
+        ? (explicitSeed >>> 0)
+        : (currentDungeonSeeds[zoneId] || ((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0));
+      currentDungeonSeeds[zoneId] = seed;
+      const gen = generateRandomDungeonFloor(z, seed);
+      bldgs = gen.buildings;
+      spawns = gen.enemySpawns;
+      inters = gen.interactables;
+    }
     GAME_DATA.WORLD = z.world;
     GAME_DATA.TERRAIN_HILLS = z.hills;
     GAME_DATA.HIGHWAY = z.highway;
@@ -9845,12 +10052,12 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     GAME_DATA.BG_TOWER = z.bgTower !== false;
     GAME_DATA.BG_MOUNTAIN = z.bgMountain || 'fuji';
     GAME_DATA.TEXTS = z.texts || null;
-    GAME_DATA.BUILDINGS = z.buildings;
+    GAME_DATA.BUILDINGS = bldgs;
     GAME_DATA.PROP_PLACEMENTS = z.propPlacements;
     GAME_DATA.POLES = z.poles;
     GAME_DATA.LOCATIONS = z.locations;
-    GAME_DATA.ENEMY_SPAWNS = z.enemySpawns;
-    GAME_DATA.INTERACTABLES = z.interactables;
+    GAME_DATA.ENEMY_SPAWNS = spawns;
+    GAME_DATA.INTERACTABLES = inters;
     GAME_DATA.NPCS = z.npcs || [];
     GAME_DATA.ANOMALIES = z.anomalies || [];
     GAME_DATA.RAD_AREAS = z.radAreas || [];
@@ -9877,7 +10084,11 @@ if (!GAME_DATA_REF_CHECK) throw new Error('data.js を game.js より先に読�
     };
     const keepFlags = { ...gameFlags };
     const keepTips = { u: { ...tipsState.u }, r: { ...tipsState.r } };
-    if (!loadZone(toZone)) return false;
+    // ランダムダンジョンは入るたびに新しい構造を生成する
+    const nextSeed = (GAME_ZONES[toZone] && GAME_ZONES[toZone].randomDungeon)
+      ? (((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0) || 1)
+      : null;
+    if (!loadZone(toZone, nextSeed)) return false;
     resetGame();
     Object.assign(player, keep);
     gameFlags = keepFlags;
